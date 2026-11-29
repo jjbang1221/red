@@ -49,6 +49,8 @@ body:not([data-mode="overview"]) .campaign-map,body:not([data-display="terrain"]
  .campaign-summary{font-size:10px;line-height:1.6;margin:7px 0 5px}.campaign-legend{font-size:9px;gap:1px 10px}.campaign-precision{font-size:8px;margin:2px 0 4px}
  .campaign-meta{padding-top:4px;font-size:9px}.campaign-meta summary{min-height:20px}.campaign-sources>div{max-height:135px}
  .campaign-labels-active .pin .pin-name{font-size:11px!important;padding:2px 5px!important;line-height:17px!important}
+ /* 路线说明在窄屏不放固定字号规则：是否显示由 campaign-map.js 的 placeRouteCaptions
+    按实际碰撞决定，挤不下时整组收起，避免"半套标注"和叠字。 */
  .campaign-index nav{grid-template-columns:repeat(4,1fr);max-height:140px}
 }
 @media(prefers-reduced-motion:reduce){.campaign-map *{scroll-behavior:auto}}

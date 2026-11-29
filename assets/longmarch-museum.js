@@ -27,7 +27,7 @@ function link(label,value,cls='lm-source'){
 function loadStyle(){
   if(styleReady)return styleReady;
   styleReady=new Promise(resolve=>{
-    const sheet=node('link');sheet.rel='stylesheet';sheet.href=new URL('./longmarch-museum.css?v=scene-fixes-20261128',import.meta.url).href;
+    const sheet=node('link');sheet.rel='stylesheet';sheet.href=new URL('./longmarch-museum.css?v=sticky-gallery-20261128f',import.meta.url).href;
     sheet.addEventListener('load',resolve,{once:true});sheet.addEventListener('error',resolve,{once:true});document.head.append(sheet);
   });return styleReady;
 }
@@ -144,19 +144,23 @@ function stationExhibit(s){
   sceneLink.dataset.sceneReturn=s.id;
   header.append(title,node('p','lm-station-lead',s.lead),sceneLink);
   const body=node('div','lm-station-grid'),text=node('div','lm-station-text');s.paragraphs.forEach(p=>text.append(node('p','',p)));
-  for(const record of s.stories||[]){
+  // 故事一律进右栏：左栏图片 sticky 钉住，往下滑时只有文本在动（与瑞金·云石山一致）。
+  // 故事多时右栏会很长，但这正是 sticky 需要的行程——图片始终停在视口里，不再另开通栏。
+  const records=s.stories||[];
+  records.forEach(record=>{
     const story=node('section','lm-story');
     if(record.kind)story.append(node('p','lm-kicker',record.kind));
     story.append(node('h4','',record.title));
     for(const paragraph of record.body)story.append(node('p','',paragraph));
     if(record.source)story.append(link(record.source.label+' ↗',record.source.url,'lm-story-source'));
     text.append(story);
-  }
+  });
   const question=node('aside','lm-station-question');question.append(node('span','','观察线索'),node('p','',s.observation));text.append(question);
   if(s.annotations.length){const more=node('details','lm-annotation');more.append(node('summary','','资料注释'));s.annotations.forEach(p=>more.append(node('p','',p)));text.append(more);}
   const refs=node('details','lm-annotation');refs.append(node('summary','','本展段的材料出处'));
-  const list=node('ul','lm-source-list');s.sources.forEach(ref=>{const li=node('li');li.append(link(ref.label+' ↗',ref.url));list.append(li);});refs.append(list);text.append(refs);
-  body.append(gallery(s.images,s.name),text);section.append(header,body);return section;
+  const list=node('ul','lm-source-list');s.sources.forEach(ref=>{const li=node('li');li.append(link(ref.label+' ↗',ref.url));list.append(li);});  refs.append(list);text.append(refs);
+  body.append(gallery(s.images,s.name),text);section.append(header,body);
+  return section;
 }
 function hallExhibit(h,index){
   const section=node('section','lm-hall');section.dataset.hall=h.id;

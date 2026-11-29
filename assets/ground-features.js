@@ -280,9 +280,24 @@ export async function loadGroundFeatures(name, origin, heightAt, extraBuildings,
   const waterways = batch();
   const roadWidths = { motorway: .012, trunk: .010, primary: .0075, secondary: .0062, tertiary: .0048, minor: .0034, service: .0025, path: .0014 };
 
+  // 建筑在这一尺度上是贴地的屋顶薄片，只有连成片区时才读得出「城镇」。
+  // 两种情况不画：轮廓过大（多半是一整片院落，铺开就是一块突兀的色板）；
+  // 站点建筑极少（只剩孤片，落在草坡上同样突兀）。
+  const sparse = footprints.length <= 2;
   footprints.forEach(([height, rings], i) => {
+    if (sparse) return;
     const outline = openRings(rings, transform);
-    if (landmark && outline[0] && overlapsLandmark(outline[0], landmark)) return;
+    const first = outline[0];
+    if (!first || !first.length) return;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const [x, z] of first) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+    if (Math.max(maxX - minX, maxZ - minZ) > .32) return;
+    if (landmark && overlapsLandmark(first, landmark)) return;
     roofModel(buildings, shadows, outline, height * .00117, heightAt, i);
   });
   for (const [kind, line] of data.roads) {

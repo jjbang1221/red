@@ -74,6 +74,8 @@ dialog.lm-museum:not([open]),dialog.lm-zoom:not([open]){display:none}
 .lm-station-head h3{margin:0 0 12px;font:500 clamp(23px,2.5vw,34px)/1.5 var(--serif,serif);letter-spacing:.02em;text-wrap:balance}
 .lm-station-lead{margin:0;color:#8a6b4f;font:13px/1.9 var(--sans,sans-serif)}
 .lm-station-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(24px,4vw,55px);align-items:start}
+/* 图片栏钉住：右栏文本往下走，左栏图片停在视口里。所有展点统一走这一套。 */
+@media(min-width:1001px){.lm-gallery{position:sticky;top:18px;align-self:start}}
 .lm-gallery{margin:0;min-width:0}
 .lm-photo-frame{position:relative;background:#dfd6c4;aspect-ratio:3/2}
 .lm-photo-frame>img{display:block;width:100%;height:100%;object-fit:contain}
@@ -120,7 +122,7 @@ dialog.lm-zoom[open]{display:flex;flex-direction:column;gap:13px}
 .lm-zoom-caption{flex:none;max-width:880px;margin:0 auto;width:100%}
 .lm-zoom .lm-caption{font-size:12px}
 @media(hover:hover){.lm-hall-button:hover,.lm-next:hover{background:#dbcaac46}.lm-header-controls button:hover{color:#e4b88b}.lm-enter:hover{background:#fff4db}.lm-thumbnail:hover{opacity:1}.lm-source:hover{color:#ba6847}.lm-enlarge:hover{background:#17372c}}
-@media(max-width:1000px){.lm-layout{grid-template-columns:160px minmax(0,1fr)}.lm-sidebar{padding-inline:12px}.lm-hall-button{gap:12px;padding-left:10px}.lm-hall-head{gap:26px}.lm-hall-photo img{height:260px}.lm-station-grid{grid-template-columns:1fr}.lm-gallery{max-width:720px}.lm-station-text{max-width:760px}.lm-wall-text{gap:24px}.lm-introduction{grid-template-columns:1fr 1fr}.lm-introduction .lm-kicker{grid-column:1/-1}.lm-case{grid-template-columns:minmax(170px,.7fr) minmax(0,1.3fr)}}
+@media(max-width:1000px){.lm-layout{grid-template-columns:160px minmax(0,1fr)}.lm-sidebar{padding-inline:12px}.lm-hall-button{gap:12px;padding-left:10px}.lm-hall-head{gap:26px}.lm-hall-photo img{height:260px}.lm-station-grid{grid-template-columns:1fr}.lm-gallery{max-width:720px;position:static}.lm-station-text{max-width:760px}.lm-wall-text{gap:24px}.lm-introduction{grid-template-columns:1fr 1fr}.lm-introduction .lm-kicker{grid-column:1/-1}.lm-case{grid-template-columns:minmax(170px,.7fr) minmax(0,1.3fr)}}
 @media(max-width:680px){
  dialog.lm-museum[open]{grid-template-rows:61px minmax(0,1fr)}
  .lm-header{padding:0 14px;gap:9px}.lm-brand{gap:8px}.lm-seal{width:26px;height:28px;font-size:11px}.lm-brand h1{max-width:190px;font-size:12px;letter-spacing:.03em}.lm-header-controls{gap:6px}.lm-header-controls .lm-all{display:none}.lm-header-controls .lm-close{padding-left:9px;font-size:11px;border-left:0}

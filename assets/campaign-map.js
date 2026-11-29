@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {campaignSources,campaignStages,campaignNodes,campaignBoundary} from './campaign-map-data.js?v=campaign-20261127';
+import {campaignSources,campaignStages,campaignNodes,campaignBoundary} from './campaign-map-data.js?v=campaign-route-follow-20261128';
 import {journeyWaypoints} from './journey-waypoints.js';
 import {StableCampaignLabelLayout} from './campaign-label-layout.js?v=motion-sync-20261127';
 import {clipCampaignSegment} from './campaign-projection.js?v=motion-sync-20261127';
@@ -9,10 +9,13 @@ const svg=(name,attrs={})=>{const el=document.createElementNS(NS,name);for(const
 const element=(name,cls,text)=>{const el=document.createElement(name);if(cls)el.className=cls;if(text)el.textContent=text;return el;};
 const overlap=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// SVG 文字没有盒模型，getComputedTextLength 每帧调用会引发布局抖动；
+// 按 .campaign-line-label 的 11px / letter-spacing .035em 反推，实测误差 ≤1px。
+const captionWidth=text=>[...text].reduce((sum,ch)=>sum+(/[\u2e80-\u9fff\uff00-\uffef]/.test(ch)?11.4:ch===' '?3.2:6.6),0);
 const layoutStates=new WeakMap();
 
 function ensureStyle(){
-  const href=new URL('./campaign-map.css?v=motion-sync-20261127',import.meta.url).href;
+  const href=new URL('./campaign-map.css?v=narrow-route-labels-20261129h',import.meta.url).href;
   const existing=document.querySelector('link[data-campaign-map]');
   if(existing){if(existing.href!==href)existing.href=href;return;}
   const link=document.createElement('link');link.rel='stylesheet';link.href=href;link.dataset.campaignMap='';document.head.append(link);
@@ -53,7 +56,8 @@ export function layoutCampaignLabels(view,leaders,reserved=[],{project,moving=fa
   const leaderPath=lines.join(' ');if(leaders.getAttribute('d')!==leaderPath)leaders.setAttribute('d',leaderPath);
   leaders.parentElement?.setAttribute('data-layout-reflows',state.reflows);
   leaders.parentElement?.setAttribute('data-label-side-switches',state.sideSwitches);
-  return entries.length;
+  // 返回每个地名标签的落位（含 box），供路线说明做二次避让。
+  return placements;
 }
 
 export class CampaignMap {
@@ -141,6 +145,30 @@ export class CampaignMap {
     this.panel.style.overflowY='auto';this.resetLabelLayout();
   }
 
+  /** 全线几何序列：站点 → 该站之后的途经点，与 makeJourneyRoute 的连线顺序逐点一致。 */
+  routeSequence(){
+    if(this.sequence)return this.sequence;
+    const ids=this.view.stationOrder||[],seq=[];
+    ids.forEach((id,index)=>{
+      seq.push({geo:this.view.data.stations[id],station:id});
+      if(index<ids.length-1)for(const geo of journeyWaypoints[id]||[])seq.push({geo,station:null});
+    });
+    this.sequence=seq;
+    return seq;
+  }
+
+  /** 截取主线的一段，坐标与浅红全线同源，因此本阶段亮红必然压在其上。 */
+  routeSpan(span){
+    if(!span||!span.from)return [];
+    const seq=this.routeSequence(),at=id=>seq.findIndex(point=>point.station===id);
+    const start=at(span.from),end=span.to?at(span.to):start;
+    if(start<0||end<0||end<start)return [];
+    const first=start+(span.fromWaypoint!=null?span.fromWaypoint+1:0);
+    const last=end+(span.toWaypoint!=null?span.toWaypoint+1:0);
+    if(first>last)return [];
+    return seq.slice(first,last+1).map(point=>point.geo);
+  }
+
   setStage(id){
     const stage=campaignStages.find(s=>s.id===id);if(!stage)return false;
     this.stage=stage;this.select.value=id;this.title.textContent=stage.title;this.summary.textContent=stage.summary;
@@ -148,16 +176,15 @@ export class CampaignMap {
     this.referenceBody.replaceChildren(element('p',null,campaignBoundary));
     stage.sources.forEach(id=>{const s=campaignSources[id];const a=element('a',null,s.title+' ↗');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';this.referenceBody.append(a);});
     this.routes.replaceChildren();this.vectorLabels.replaceChildren();this.paths=[];
-    const features=[...stage.features];
+    // 行军线一律落在全线主线上：数据里给区间的按区间截取，给死坐标的保留（会师方向这类不在主线上的箭头）。
+    const features=stage.features
+      .map(feature=>feature.kind==='march'&&!Array.isArray(feature.coords)?{...feature,coords:this.routeSpan(feature.coords)}:feature)
+      .filter(feature=>Array.isArray(feature.coords)&&feature.coords.length>1);
     if(id!=='all'&&!features.some(f=>f.kind==='march')){
-      const ids=stage.nodes.filter(node=>node!=='songpan'&&!['huining','jiangtai'].includes(node));
-      const coords=[];
-      ids.forEach((node,index)=>{
-        coords.push(this.view.data.stations[node]);
-        if(index<ids.length-1)coords.push(...(journeyWaypoints[node]||[]));
-      });
+      const coords=this.routeSpan({from:stage.nodes[0],to:stage.nodes.at(-1)});
       if(coords.length>1)features.unshift({label:'中央红军 · 本阶段主线',coords,kind:'march',sources:stage.sources});
     }
+    this.stageFeatures=features;
     for(const feature of features){
       const points=[];
       for(let i=1;i<feature.coords.length;i++){
@@ -168,8 +195,10 @@ export class CampaignMap {
       const path=svg('path',{'class':`campaign-line campaign-line-${feature.kind}`});
       if(feature.kind!=='blockade')path.setAttribute('marker-end',`url(#campaign-arrow-${feature.kind==='march'?'red':'blue'})`);
       const title=svg('title');title.textContent=feature.label+'（区域示意）';path.append(title);this.routes.append(path);
-      const label=svg('text',{'class':`campaign-line-label campaign-label-${feature.kind}`});label.textContent=feature.label;this.vectorLabels.append(label);
-      this.paths.push({feature,points,path,label});
+      // 新建即隐藏：文字要等第一次投影+避让算出坐标后再显示，
+      // 否则在 setStage 到下一帧 update 之间会以 (0,0) 闪现在左上角。
+      const label=svg('text',{'class':`campaign-line-label campaign-label-${feature.kind}`});label.textContent=feature.label;label.style.visibility='hidden';this.vectorLabels.append(label);
+      this.paths.push({feature,points,path,label,captionW:captionWidth(feature.label)});
     }
     this.root.dataset.stage=id;this.uiDirty=true;
     this.root.dispatchEvent(new CustomEvent('campaign-stagechange',{bubbles:true,detail:{id,date:stage.date}}));
@@ -180,7 +209,7 @@ export class CampaignMap {
 
   focusStage(){
     const locations=this.stage.nodes.map(id=>this.view.points[id]).filter(Boolean);
-    const more=this.stage.features.flatMap(f=>f.coords.map(p=>this.view.world(p)));
+    const more=(this.stageFeatures||[]).flatMap(f=>f.coords.map(p=>this.view.world(p)));
     this.view.focusCampaign?.(this.stage.id==='all'?this.view.panoramaPoints:[...locations,...more]);
   }
 
@@ -230,17 +259,100 @@ export class CampaignMap {
     const {width,height}=this.view.size,box=`0 0 ${width} ${height}`;
     if(this.vectors.getAttribute('viewBox')!==box)this.vectors.setAttribute('viewBox',box);
     const moving=this.dragPointers.size>0||now-this.lastWheelAt<240||Boolean(this.view.flight);
+    // 相机飞行期间线条正在重投影/裁剪，说明文字一旦沿用上一帧的屏幕坐标就会"糊"在屏幕上
+    // （实测会宁→全线：1.4~2.0s 内 5 条说明可见、d 为空、坐标停在飞行前的位置）。
+    // 飞行动画本来就不适合读文字，整组先收起，落位后与线条同年同月同日生。
+    const flying=Boolean(this.view.flight);
     for(const item of this.paths){
       const visible=item.feature.kind==='march'?this.layers.march:this.layers.opposition;
       if(item.lastVisible!==visible){item.path.style.visibility=visible?'visible':'hidden';item.lastVisible=visible;}
-      if(!visible)continue;
+      if(!visible){item.label.style.visibility='hidden';item.captionVisible=false;continue;}
       const d=this.pathData(item.points,width,height);if(item.path.getAttribute('d')!==d)item.path.setAttribute('d',d);
       const p=this.project(item.points[Math.floor(item.points.length*.45)]);
-      const captionVisible=Boolean(p);
+      // 文字必须和线条同进同退：路径没画出来（d 为空）、锚点已出画面、或相机在飞行，都不显示。
+      // project() 只校验深度，横向出屏仍会返回坐标，所以这里要自己判屏内范围。
+      const onScreen=Boolean(p)&&p.x>-24&&p.x<width+24&&p.y>-24&&p.y<height+24;
+      const captionVisible=!flying&&onScreen&&d.length>0&&(!moving||item.captionDy!==undefined);
       if(item.captionVisible!==captionVisible){item.label.style.visibility=captionVisible?'visible':'hidden';item.captionVisible=captionVisible;}
-      if(p){item.label.setAttribute('x',(p.x-item.feature.label.length*11.5/2).toFixed(2));item.label.setAttribute('y',(p.y-14-(this.paths.indexOf(item)%2)*15).toFixed(2));}
     }
-    const count=layoutCampaignLabels(this.view,this.leaders,this.reserved,{project:p=>this.project(p),moving});this.root.dataset.visibleNodeLabels=count;
+    const placements=layoutCampaignLabels(this.view,this.leaders,this.reserved,{project:p=>this.project(p),moving});
+    this.root.dataset.visibleNodeLabels=placements.length;
+    // 拖动/滚轮时只让文字跟着锚点走，不重解避让：否则文字会钉在上一帧的屏幕位置。
+    if(!flying){if(moving)this.reanchorRouteCaptions();else this.placeRouteCaptions(placements.map(placement=>placement.box));}
     for(const node of campaignNodes){const pin=document.querySelector(`#pins a[href="#station/${node.id}"]`);pin?.classList.toggle('campaign-emphasis',this.stage.id==='all'||this.stage.nodes.includes(node.id));}
+  }
+
+  /** 只写坐标，不改显示状态，两个放置路径共用。 */
+  moveCaption(item,x,y){
+    const label=item.label,sx=x.toFixed(2),sy=(y+11).toFixed(2);
+    if(label.getAttribute('x')!==sx)label.setAttribute('x',sx);
+    if(label.getAttribute('y')!==sy)label.setAttribute('y',sy);
+  }
+
+  /**
+   * 相机在动（拖动 / 滚轮缩放）时的跟随模式：沿用上一次解出来的纵向偏移，
+   * 只按当前投影重算锚点。避让不重解，所以不会在拖动中反复跳档。
+   * 没有解过的说明保持隐藏，等相机停下来再由 placeRouteCaptions 正式落位。
+   */
+  reanchorRouteCaptions(){
+    const {width,height}=this.view.size;
+    for(const item of this.paths){
+      if(item.captionDy===undefined)continue;
+      const point=this.project(item.points[Math.floor(item.points.length*.45)]);
+      if(!point)continue;
+      const x=clamp(point.x-item.captionW/2,6,Math.max(6,width-6-item.captionW));
+      const y=clamp(point.y-16+item.captionDy,74,Math.max(74,height-14-15));
+      this.moveCaption(item,x,y);
+    }
+  }
+
+  /**
+   * 路线说明没有避让能力，只能给地名让位。
+   *
+   * 720px 以下整组收起：窄屏地图缩放小，19 个地名标签已经铺满屏面，五条路线说明
+   * 再怎么错位也只会挤成一团，或者被甩到离线条几十像素以外、指不回原线。
+   * 线条语义由面板图例（红军行军 / 国民党军行动 / 堵截设防）和「亮红为本阶段」承担。
+   *
+   * 721px 以上按实际碰撞放置，按重要性排序：本阶段主线 → 封锁线 → 追击线。
+   * 主线说明解释亮红线属于哪一段，它放不下就整组收起；其余各自放不下时单独隐藏。
+   * 不用固定宽度一刀切：同宽度下地图缩放和视角不同，重叠与否也不同（721px 改前实测仍 80% 覆盖）。
+   */
+  placeRouteCaptions(nodeBoxes){
+    const {width,height}=this.view.size,pending=[],placed=[];
+    if(width<=720){for(const item of this.paths)item.label.style.display='none';return;}
+    const rank=kind=>kind==='march'?0:kind==='blockade'?1:2;
+    for(const item of this.paths){
+      if(item.label.style.visibility==='hidden')continue;
+      const point=this.project(item.points[Math.floor(item.points.length*.45)]);
+      if(!point)continue;
+      pending.push({item,rank:rank(item.feature.kind),w:item.captionW,h:15,x:clamp(point.x-item.captionW/2,6,Math.max(6,width-6-item.captionW)),baseY:point.y-16});
+    }
+    if(!pending.length){for(const item of this.paths)item.label.style.removeProperty('display');return;}
+    pending.sort((a,b)=>a.rank-b.rank);
+    for(const entry of pending){
+      let box=null;
+      for(const dy of [0,-16,16,-32,32,-48,48,-64,64,-80,80]){
+        const y=clamp(entry.baseY+dy,74,Math.max(74,height-14-entry.h));
+        const candidate={x:entry.x,y,w:entry.w,h:entry.h};
+        // 说明文字之间只容忍角部擦边（约 2×2 像素），压住字就是叠字；
+        // 与地名之间可以再松一点：地名有深色底块，边缘相切看不出来。
+        if(placed.some(other=>overlap(candidate,other)>24))continue;
+        if(nodeBoxes.some(other=>overlap(candidate,other)>100))continue;
+        box=candidate;break;
+      }
+      if(!box){
+        if(entry.rank===0){for(const item of this.paths)item.label.style.display='none';return;}
+        entry.item.label.style.display='none';continue;
+      }
+      placed.push(box);entry.box=box;
+    }
+    for(const entry of pending){
+      const label=entry.item.label;
+      if(!entry.box){label.style.display='none';entry.item.captionDy=undefined;continue;}
+      if(label.style.display)label.style.removeProperty('display');
+      // 记下相对锚点的纵向偏移，供拖动 / 滚轮时的跟随模式复用。
+      entry.item.captionDy=entry.box.y-entry.baseY;
+      this.moveCaption(entry.item,entry.box.x,entry.box.y);
+    }
   }
 }

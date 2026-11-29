@@ -21,6 +21,8 @@ export const campaignNodes=[
 
 const pressure=(label,coords,sources)=>({label,coords,sources,kind:'pursuit'});
 const block=(label,coords,sources)=>({label,coords,sources,kind:'blockade'});
+// coords 可以是坐标数组，也可以是一段主线区间 {from,to,fromWaypoint,toWaypoint}：
+// 区间由 campaign-map.js 按全线同一套站点+途经点顺序截取，因此与本阶段亮红线严丝合缝地压在浅红主线上。
 const march=(label,coords,sources)=>({label,coords,sources,kind:'march'});
 
 export const campaignStages=[
@@ -39,7 +41,7 @@ export const campaignStages=[
   summary:'红军在川黔滇边反复机动，回师黔北后再向南渡乌江。箭头只概括各路军压力方向，不细画每个部队的行程。',
   nodes:['liping','zunyi','chishui'],sources:['chishui','manoeuvre'],
   features:[
-   march('赤水河反复机动',[[27.69,106.92],[28.10,106.82],[28.28,106.00],[27.86,105.05],[28.05,106.10],[28.10,106.82],[27.69,106.92],[27.86,106.37],[28.08,106.02],[27.90,106.38],[27.1,106.7]],['manoeuvre']),
+   march('赤水河反复机动',{from:'zunyi',to:'chishui',toWaypoint:9},['manoeuvre']),
    pressure('川军 · 川南堵截',[[28.85,105.70],[28.59,105.96],[28.35,106.10]],['chishui']),
    pressure('中央军等 · 黔北追逼',[[26.85,106.95],[27.15,106.98],[27.50,106.85]],['chishui']),
    block('川黔边重兵区域',[[28.42,105.70],[28.43,106.05],[28.40,106.42]],['chishui'])]},
@@ -47,7 +49,7 @@ export const campaignStages=[
   summary:'红军南渡乌江后佯逼贵阳，利用滇军东调的空隙向云南急进，继而北渡金沙江。',
   nodes:['chishui','jiaoping'],sources:['manoeuvre'],
   features:[
-   march('南下转兵 · 北渡金沙',[[27.1,106.7],[26.58,106.7],[26.1,105.7],[25.55,104.5],[25.4,103.3],[25.5,102.7],[26.29,102.38]],['manoeuvre']),
+   march('南下转兵 · 北渡金沙',{from:'chishui',fromWaypoint:10,to:'jiaoping'},['manoeuvre']),
    pressure('滇军东调 · 贵阳方向',[[25.1,102.8],[25.8,104.4],[26.50,106.35]],['manoeuvre']),
    pressure('追兵 · 黔西南方向',[[26.5,106.3],[26.1,105.5],[25.8,104.6]],['manoeuvre'])]},
  {id:'dadu',short:'大渡河',title:'抢渡大渡河 · 翻越雪山',date:'1935.05—06',

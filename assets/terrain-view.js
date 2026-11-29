@@ -5,7 +5,7 @@ import { terrainVertex, terrainFragment, cloudVertex, cloudFragment } from './te
 import { fitAtlas, imageryZoomLimit, keepGroundInView, nearestBearing, advanceAtlasFlight, stepAtlasCamera, ATLAS_MOTION_VERSION } from './atlas-camera.js?v=terrain-stream-20261127a';
 import { makeAtlasForest, canopyCoverageAsync, makeForestAsync, updateForest } from './forest.js?v=terrain-stream-20261127a';
 import {runTerrainWork,yieldTerrainWork,TerrainNavigation} from './terrain-work.js?v=terrain-stream-20261127a';
-import { loadGroundFeatures } from './ground-features.js?v=terrain-stable-20261128a';
+import { loadGroundFeatures } from './ground-features.js?v=terrain-stable-20261128d';
 import { makeJourneyRoute } from './journey-route.js?v=print-atlas-20261118';
 import { journeyWaypoints } from './journey-waypoints.js';
 import { AtlasImagery } from './atlas-imagery.js?v=terrain-stream-20261127a';
@@ -15,7 +15,7 @@ import { loadLudingBridge, loadModel, loadVegetation } from './scene-models.js';
 import { KTX2Loader } from './vendor/KTX2Loader.js';
 import { makeValleyEnvironment, shadeBridge } from './bridge-materials.js?v=cinema-20261121';
 import { loadOverviewMiniatures, updateOverviewMiniatures, overviewMiniatureScreen } from './overview-landmarks.js?v=cinema-20261121';
-import { CampaignMap } from './campaign-map.js?v=motion-sync-20261127';
+import { CampaignMap } from './campaign-map.js?v=caption-flight-guard-20261129';
 
 const root = new URL('./terrain/', import.meta.url);
 const materialsRoot = new URL('./materials/', import.meta.url);
@@ -1071,7 +1071,9 @@ export class TerrainView {
       uniforms.viewport.value.set(this.size.width, this.size.height);
       uniforms.terrainScale.value = this.terrainScale;
       uniforms.reached.value = this.routeInk.userData.orders.get(this.focus) ?? -1;
-      uniforms.opacity.value = campaignOverview ? (this.campaign.stage.id==='all'?1:.45)*smooth(clamp((distance-80)/90,0,1)) : smooth(clamp((distance - 190) / 150, 0, 1));
+      // 阶段模式下亮红已与全线同源，浅红参照保持可见即可（不再需要压到幽灵级）。
+      const stageOnly = campaignOverview && this.campaign.stage.id !== 'all';
+      uniforms.opacity.value = campaignOverview ? (stageOnly ? .45 : 1) * smooth(clamp((distance - 80) / 90, 0, 1)) : smooth(clamp((distance - 190) / 150, 0, 1));
     }
     const bridgeVisible = this.local?.name === 'luding' && distance < 3.0;
     if (bridgeVisible && !this.scene.environment) {

@@ -11,7 +11,12 @@ function templates(){
   })))).catch(e=>{library=null;throw e;});
   return library;
 }
-export async function plantedGrove(meta) {
+/**
+ * 个别站点的树丛烘焙进了人工构件里，删掉比留着干净。
+ * skip 是站点声明的清单，元素为 {type, x, z}：树根撞上 0.8 米内同种树即跳过，
+ * 坐标直接用模型世界坐标（米），和 InstancedMesh 里量到的一致。
+ */
+export async function plantedGrove(meta, skip) {
   if(!meta.groveInstances)return null;
   const geo=await templates();
   const bytes=Uint8Array.from(atob(meta.groveInstances),c=>c.charCodeAt(0));
@@ -26,6 +31,7 @@ export async function plantedGrove(meta) {
       if((i/12)%(near?4:3)!==0)continue;
       h*=near?.65:.82;w*=near?.54:.72;
     }
+    if(skip?.some(s=>names[type>>1]===s.type&&Math.hypot(p.x-s.x,p.z-s.z)<.8))continue;
     trees.push({p,h,w,type,yaw:view.getUint8(i+11)*Math.PI/128});
     counts[type]++;
   }

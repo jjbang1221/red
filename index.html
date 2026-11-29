@@ -8,21 +8,21 @@
   <title>山河之路 · 长征纪念图集</title>
   <script>if(!location.hash)history.replaceState(null,"","#explore");</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ae4a36'/%3E%3Cpath d='M5 23 13 12l4 6 3-10 7 15M5 26h22' stroke='%23fff4de' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=first-person-atlas">
+  <link rel="stylesheet" href="assets/style.css?v=corner-instrument-20261128">
   <link rel="stylesheet" href="assets/print-atlas.css?v=print-atlas-20261119">
   <script src="assets/stations.js"></script>
   <link rel="stylesheet" href="assets/valley.css?v=cinema-20261121">
   <link rel="stylesheet" href="assets/recorder.css?v=bugfix-20261127">
   <link rel="stylesheet" href="assets/exhibit-ui.css?v=field-book-2">
-  <link rel="stylesheet" href="assets/cinema.css?v=cinema-20261121">
+  <link rel="stylesheet" href="assets/cinema.css?v=cinema-index-fix-20261128">
   <script type="module" src="assets/cinema.js?v=continuous-loop-20261128"></script>
   <link rel="stylesheet" href="assets/luding-walk.css?v=bugfix-20261127">
   <link rel="stylesheet" href="assets/brand-stage.css?v=museum-final-20261127">
   <link rel="stylesheet" href="assets/map-welcome.css?v=terrain-entry-20261127">
   <link rel="stylesheet" href="assets/control-feedback.css?v=20261127">
-  <link rel="stylesheet" href="assets/scene-navigation.css?v=scene-fixes-20261128">
+  <link rel="stylesheet" href="assets/scene-navigation.css?v=gesture-autohide-20261129">
   <script type="module" src="assets/control-feedback.js?v=20261127"></script>
-  <script type="module" src="assets/explore.js?v=scene-fixes-20261128-v2"></script>
+  <script type="module" src="assets/explore.js?v=caption-flight-guard-20261129"></script>
 
 </head>
 <body data-mode="overview">
@@ -68,10 +68,10 @@
       <div id="pins" class="pins"></div>
     </div>
     <div class="scene-shade" aria-hidden="true"></div>
-    <div id="terrainGesture" class="terrain-gesture" role="note" aria-label="地形操作提示" hidden>
+    <div id="terrainGesture" class="terrain-gesture" role="note" aria-label="地形操作提示：拖动平移，滚轮缩放，按住 Shift 拖动旋转视角" hidden>
       <span class="gesture-orbit" aria-hidden="true">↻</span>
-      <span class="gesture-desktop"><kbd>Shift</kbd><span>＋ 鼠标拖动</span><strong>旋转视角</strong></span>
-      <span class="gesture-touch">单指移动 · 双指缩放</span>
+      <span class="gesture-desktop"><span class="g-extra"><kbd>拖动</kbd><span>平移</span><kbd>滚轮</kbd><span>缩放</span></span><kbd>Shift</kbd><span>拖动</span><strong>旋转视角</strong></span>
+      <span class="gesture-touch">单指平移 · 双指缩放</span>
     </div>
 
     <section id="cover" hidden aria-hidden="true"></section>

@@ -77,7 +77,7 @@ body[data-mode="station"] .scene-plate h1,body[data-mode="overview"] .scene-plat
 .bridge-walk output{font-variant-numeric:tabular-nums}
 body[data-mode] #catalog{width:min(800px,94vw);max-width:94vw;max-height:86dvh;background:#f4efe2;border:0;border-top:3px solid #984c39;color:#2b332a;padding:23px}
 #catalog #results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;max-height:52dvh}
-#catalog .result{display:grid;grid-template-columns:80px minmax(0,1fr) 14px;gap:10px;border-top:1px solid #28372b30;min-height:88px;background:transparent;padding:9px 0}
+#catalog .result{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:10px;border-top:1px solid #28372b30;min-height:88px;background:transparent;padding:9px 0}
 #catalog .result-plate{width:80px;height:57px;display:block;background-size:cover;background-position:center}
 #catalog .result:hover .result-plate{filter:brightness(1.11)}
 #catalog .result-plate{object-fit:cover}

@@ -114,7 +114,7 @@ body[data-mode="home"] .scene-shade { background:
 .history-note button { display: inline-flex; align-items: center; gap: 3px; min-height: 24px; color: #f1b38f; font-size: 11px; }
 .history-note svg { width: 12px; height: 12px; }
 .instrument {
-  position: absolute; top: 47%; right: var(--frame); transform: translateY(-50%);
+  position: absolute; top: auto; bottom: var(--frame); right: var(--frame); transform: none;
   display: grid; justify-items: center; border: 1px solid #eae1cc42; border-radius: 20px;
   background: #14201bdd; backdrop-filter: blur(9px); color: #eae0cb;
 }
@@ -126,7 +126,9 @@ body[data-mode="home"] .scene-shade { background:
 .instrument button:hover, .instrument a:hover { color: #fff6dc; background: #f4eed019; }
 .instrument button:disabled:hover { color: inherit; background: transparent; }
 .instrument #orbitView { border-top: 1px solid #f2e6cb31; border-radius: 0; }
-body[data-mode="station"] .instrument { top: auto; right: calc(var(--frame) + min(430px, 36vw) + 17px); bottom: 150px; transform: none; }
+/* 站点页右下角被「长征主题展馆」面板占用（max 127px 高 + 40px 底部留白），
+   控件组贴右边缘压在该面板正上方，避开画面中央的视野。 */
+body[data-mode="station"] .instrument { top: auto; right: var(--frame); bottom: 176px; transform: none; }
 .expedition {
   position: absolute; bottom: 36px; left: var(--frame); width: min(640px, calc(100% - var(--frame) * 2));
   padding: 13px 16px 10px; border: 1px solid #eae1cc38; border-radius: 9px;
@@ -383,7 +385,7 @@ dialog h2 { font-size: 34px; margin: 10px 0 18px; }
   .scene-title > p:not(.eyebrow) { font-size: 11px; }
   .scene-actions { margin-top: 9px; gap: 5px; }
   .history-note { max-width: 230px; font-size: 11px; margin-top: 8px; }
-  .instrument { top: 39%; }
+  .instrument { top: 39%; bottom: auto; }
   .instrument button, .instrument a { width: 34px; height: 34px; }
   .instrument button svg, .instrument a svg { width: 16px; height: 16px; }
   body[data-mode="station"] .instrument { top: 19%; bottom: auto; right: var(--frame); }

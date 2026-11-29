@@ -1,10 +1,10 @@
-import {openMuseum} from './longmarch-museum.js?v=scene-fixes-20261128';
+import {openMuseum} from './longmarch-museum.js?v=sticky-gallery-20261128f';
 import {stationViewHref,sceneModeFromHash} from './scene-navigation.js';
 import {brandStage} from './brand-stage.js?v=museum-final-20261127';
 import './map-welcome.js?v=terrain-entry-20261127';
-import { TerrainView } from './terrain-view.js?v=terrain-depth-20261128-v2';
+import { TerrainView } from './terrain-view.js?v=caption-flight-guard-20261129';
 import { chapters, places } from './places.js?v=scene-fixes-20261128';
-import { HistoryView, historyScenes, detailViews } from './history-view.js?v=scene-layout-20261128';
+import { HistoryView, historyScenes, detailViews } from './history-view.js?v=jiangtai-grove-prune-20261129';
 import { tableaux } from './scene-studies.js?v=luding-studio-1';
 
 
@@ -253,10 +253,49 @@ function beginFlight(initial = false, shot = places[active?.id]) {
 
 let arrivalStation=null;
 window.addEventListener('cinema:arrive',event=>{arrivalStation=event.detail;});
+
+/**
+ * 地形操作提示：进站时淡入一次，用户一动手或 9 秒后自动淡出。
+ * sessionStorage 记住「本次会话已提示」，切换站点不再重复弹出，也不挡底部面板。
+ */
+const GESTURE_SEEN='red:gestureSeen';
+let gestureTimer=0;
+function dismissGesture(){
+  const el=$('terrainGesture');
+  clearTimeout(gestureTimer);
+  if(!el||el.hidden||el.classList.contains('is-out'))return;
+  el.classList.remove('is-in');
+  el.classList.add('is-out');
+  try{sessionStorage.setItem(GESTURE_SEEN,'1');}catch{}
+  setTimeout(()=>{el.hidden=true;el.classList.remove('is-out');},520);
+}
+function showGestureOnce(){
+  const el=$('terrainGesture');
+  if(!el||!el.hidden)return;
+  // 全局地图有自己的「点击地名」引导卡（map-welcome.js），这里不再叠一层。
+  if(['','#','#explore'].includes(location.hash))return;
+  try{if(sessionStorage.getItem(GESTURE_SEEN)==='1')return;}catch{}
+  el.hidden=false;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('is-in')));
+  clearTimeout(gestureTimer);
+  gestureTimer=setTimeout(dismissGesture,9000);
+}
+for(const type of ['pointerdown','wheel','keydown']){
+  $('world')?.addEventListener(type,dismissGesture,{passive:true});
+}
+// 地图与站点共用 terrain 显示态，setDisplay 不会重跑，这里单独收回提示。
+window.addEventListener('hashchange',()=>{
+  if(!['','#','#explore'].includes(location.hash))return;
+  clearTimeout(gestureTimer);
+  const el=$('terrainGesture');
+  el.hidden=true;
+  el.classList.remove('is-in','is-out');
+});
+
 function setDisplay(next) {
   display = next;
   if(active)renderReader(active);
-  $('terrainGesture').hidden=next!=='terrain';
+  if(next==='terrain')showGestureOnce();else $('terrainGesture').hidden=true;
   $('modelMuseum').hidden=next!=='model'||!active;
   if(active)$('modelMuseumName').textContent=active.name;
   showWalk(false);

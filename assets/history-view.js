@@ -1,11 +1,12 @@
 import * as THREE from './vendor/three.module.min.js';
 import { loadModel } from './scene-models.js?v=cinema-20261121';
 import { landscapeMaterial } from './valley-materials.js?v=cinema-20261121';
-import { plantedGrove } from './green-groves.js?v=cinema-20261121';
+import { plantedGrove } from './green-groves.js?v=jiangtai-grove-prune-20261129';
 import { ExhibitFilm } from './exhibit-film.js?v=luding-final-20261124-6';
 import { LudingCurrent } from './luding-current.js?v=luding-final-20261124-6';
 import { makeValleyEnvironment } from './bridge-materials.js?v=cinema-20261121';
 import { tableaux } from './scene-studies.js?v=cinema-20261121';
+import { refineLandscapeSurfaces } from './landscape-surfaces.js?v=surface-refine-20261128-12';
 
 // Captions describe the depicted scene, including sites represented by a regional POI.
 export const historyScenes = {
@@ -34,6 +35,43 @@ export const detailViews = {
   luding: {label:'桥亭近景',x:49,y:10.75,z:0,distance:22,yaw:.86,pitch:.34},
   zunyi: {label:'回廊近景',x:-1.4,y:3.70,z:2.5,distance:11.3,yaw:-.51,pitch:.20}
 };
+
+/**
+ * 个别站点自带与场景不咬合的遗留面片，按站点剔除。
+ *
+ * 达维河床上悬着一条 66 米长、两端都不衔接任何东西的低模夯土带
+ * （Historic packedearth），东岸又压着一条橙褐色土脊
+ * （Landscape exposure / soil-hill），两者都浮在地形之上、颜色也和周围山体不搭，
+ * 远看就是两块贴错的面片。将台堡的夯土是堡墙构件、会宁与吴起的土脊被地形遮挡，
+ * 都不能跟着删，所以清单按站点声明，不做全局按名过滤。
+ */
+const stationLeftovers = {
+  dawei: ['Historic packedearth', 'Landscape exposure / soil-hill']
+};
+const assetKey = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * 将台堡后墙顶那丛竹子是从夯土墙里长出来的：竹竿直接穿过垛口，根部落不到地面上，
+ * 侧看就是几根杆子插在墙里。这棵树是烘焙实例，不在网格清单里，所以按坐标剔除。
+ */
+const stationGroveSkips = {
+  jiangtai: [{type: 'bamboo', x: -11, z: -7}]
+};
+
+function clearStationLeftovers(id, model) {
+  const names = stationLeftovers[id];
+  if (!names) return;
+  const drop = new Set(names.map(assetKey));
+  const doomed = [];
+  model.traverse(object => {
+    if (object.isMesh && drop.has(assetKey(object.name))) doomed.push(object);
+  });
+  doomed.forEach(mesh => {
+    mesh.removeFromParent();
+    mesh.geometry.dispose();
+    [].concat(mesh.material).forEach(material => material.dispose());
+  });
+}
 
 function hasEmbeddedFinish(material) {
   const data=material.userData;
@@ -176,6 +214,7 @@ export class HistoryView {
     this.renderer.clear();
     const model=await loadModel('landscapes/'+id,'scene-layout-20261128');
     try {
+      clearStationLeftovers(id,model);
       const mapped=new Map();
       let ground;
       model.traverse(mesh=>{if(mesh.isMesh && mesh.material.name.startsWith('ground_')) ground=mesh;});
@@ -251,11 +290,15 @@ export class HistoryView {
         mesh.receiveShadow=!mesh.userData.landscapeSurface&&!(authored&&name==='pavilion_sign');
       });
       original.forEach(mat=>mat.dispose());
-      const grove=await plantedGrove(ground.userData);
+      // 地表贴片烘焙得太粗（单块 2~89 个三角面），细分后重新压回地形，边缘才不会读出碎片感。
+      refineLandscapeSurfaces(model,ground);
+      const grove=await plantedGrove(ground.userData, stationGroveSkips[id]);
       if(grove)model.add(grove);
       if (this.serial!==serial) { disposeModel(model); return false; }
       this.grove=grove;
       this.model=model; this.id=id;
+      // 与 terrain-view 的 ?terrainReview 同款：仅在带参数时暴露场景，便于量测贴片与地形的贴合误差。
+      if(new URL(location.href).searchParams.has('modelReview'))window.__modelReview=this;
       this.walk=walk;this.current=river?new LudingCurrent(river,this.riverClock,ground.userData.riverObstacles):null;
       this.localSky=sky;this.walkTransit=null;
       this.scene.background=sky||new THREE.Color(0xb5beb0);
