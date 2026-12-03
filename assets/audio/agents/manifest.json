@@ -124,5 +124,100 @@
       }
     ],
     "voice": "zh-CN-YunjianNeural"
+  },
+  "luding-water-carrier-1::greeting": {
+    "text": "老哥，走累了嗦？到我这儿喝口水，慢慢说。",
+    "src": "assets/audio/agents/luding-water-carrier-1__greeting.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 2.308,
+        "text": "老哥，走累了嗦？"
+      },
+      {
+        "offset": 2.358,
+        "duration": 3.295,
+        "text": "到我这儿喝口水，慢慢说。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "luding-water-carrier-1::red-army-and-folk": {
+    "text": "红军到桥头那天，我挑水给他们喝。他们喝了水，连声道谢，还掏出钱来。我不要，他们就帮我把水缸挑满了。",
+    "src": "assets/audio/agents/luding-water-carrier-1__red-army-and-folk.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 3.771,
+        "text": "红军到桥头那天，我挑水给他们喝。"
+      },
+      {
+        "offset": 3.821,
+        "duration": 4.418,
+        "text": "他们喝了水，连声道谢，还掏出钱来。"
+      },
+      {
+        "offset": 8.239,
+        "duration": 4.474,
+        "text": "我不要，他们就帮我把水缸挑满了。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "luding-water-carrier-1::helping-folk": {
+    "text": "他们借地方歇脚，走的时候把地扫干净；看到娃儿担不动水，还搭把手。这样的队伍，我活了大半辈子，头一回见。",
+    "src": "assets/audio/agents/luding-water-carrier-1__helping-folk.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 6.782,
+        "text": "他们借地方歇脚，走的时候把地扫干净；看到娃儿担不动水，还搭把手。"
+      },
+      {
+        "offset": 6.832,
+        "duration": 4.787,
+        "text": "这样的队伍，我活了大半辈子，头一回见。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "luding-water-carrier-1::respecting-red-army": {
+    "text": "他们不抢东西，不摆架子，开口就是老百姓。哪个遭了难，他们都帮。我敬他们，是因为他们真把咱老百姓当自家人。",
+    "src": "assets/audio/agents/luding-water-carrier-1__respecting-red-army.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 4.78,
+        "text": "他们不抢东西，不摆架子，开口就是老百姓。"
+      },
+      {
+        "offset": 4.83,
+        "duration": 2.855,
+        "text": "哪个遭了难，他们都帮。"
+      },
+      {
+        "offset": 7.685,
+        "duration": 5.455,
+        "text": "我敬他们，是因为他们真把咱老百姓当自家人。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "luding-water-carrier-1::wishing-them-well": {
+    "text": "我就想说，你们放心向前走，家里的事有乡亲们。打完仗，平平安安回来，再到我这儿喝口水。",
+    "src": "assets/audio/agents/luding-water-carrier-1__wishing-them-well.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 5.149,
+        "text": "我就想说，你们放心向前走，家里的事有乡亲们。"
+      },
+      {
+        "offset": 5.199,
+        "duration": 4.73,
+        "text": "打完仗，平平安安回来，再到我这儿喝口水。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
   }
 }
