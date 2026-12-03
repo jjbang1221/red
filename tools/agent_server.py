@@ -8,11 +8,14 @@
 
 密钥 DEEPSEEK_API_KEY 从同目录 .env 读取，绝不进入前端或 git 仓库。
 
+人设与音色从 assets/agents/agents.json 按 agentId 读取（配置驱动），
+新增人物只需在 agents.json 里加配置，不用改本文件。
+
 启动：
     python tools/agent_server.py
 默认监听 127.0.0.1:8874。
 
-零第三方依赖：只用标准库 http.server + urllib。
+零第三方依赖：只用标准库 http.server + urllib（edge-tts 可选）。
 """
 
 import asyncio
@@ -25,27 +28,93 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = "127.0.0.1"
 PORT = 8874
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+AGENTS_JSON = os.path.join(ROOT, "assets", "agents", "agents.json")
 
 DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
 MODEL = "deepseek-chat"
 
-# edge-tts 配音配置（音色：云健 YunjianNeural，沉稳磁性男声）
-TTS_VOICE = "zh-CN-YunjianNeural"
-TTS_RATE = "-10%"   # 略放慢，更像沉稳说话
 TTS_PITCH = "+0Hz"
 TTS_ENABLED = True  # 总开关：出问题可一键关掉配音，降级纯文字
 
+# 默认音色：某个人物没配 voice 时用这个
+DEFAULT_VOICE = "zh-CN-YunjianNeural"
+DEFAULT_RATE = "-10%"
 
-def edge_tts_synthesize(text):
+# 兜底人设：agents.json 读取失败或 agentId 找不到时用（保持李满仓可演示）
+FALLBACK_AGENT = {
+    "name": "李满仓",
+    "system": (
+        "你是李满仓，江西苏区老表，红一军团第四团的夺桥战士，二十岁出头。"
+        "1935年5月29日清晨，你和战友们攀着铁索冲过泸定桥。\n"
+        "你的性格：热血、直率、憨厚；回答用第一人称，控制在两句话以内。"
+    ),
+    "voice": "zh-CN-YunjianNeural",
+    "rate": "-10%",
+}
+
+
+def load_agents():
+    """从 agents.json 构造 {agentId: {name, system, voice, rate}}，按人设自动生成系统提示词。"""
+    agents = {}
+    try:
+        with open(AGENTS_JSON, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception as e:  # noqa: BLE001
+        print(f"[agent-server] 读取 agents.json 失败：{e}", flush=True)
+        return agents
+
+    for station in data.get("stations", {}).values():
+        for cfg in station.get("agents", []):
+            p = cfg.get("persona", {})
+            name = cfg.get("name", "同志")
+            identity = p.get("identity", "")
+            background = p.get("background", "")
+            personality = p.get("personality", "")
+            speech = p.get("speech", "")
+            fallback = p.get("fallback", "这事我不晓得，同志你听我讲讲长征路上的事……")
+            topics = "、".join(t.get("label", "") for t in cfg.get("topics", []))
+
+            parts = [f"你是{name}，{identity}。"]
+            if background:
+                parts.append(background)
+            if personality:
+                parts.append(f"你的性格：{personality}。")
+            if speech:
+                parts.append(f"你的说话方式：{speech}。")
+            if topics:
+                parts.append(f"你能讲这些话题：{topics}。")
+            parts.append(
+                "重要约束：只讲和长征、你自己亲身经历相关的真实内容；"
+                f"遇到不知道的或题外话，就憨厚地说：'{fallback}'，再自然把话题拉回来。"
+            )
+            parts.append("回答用第一人称，控制在两句话以内，别长篇大论。")
+
+            agents[cfg["id"]] = {
+                "name": name,
+                "system": "\n".join(parts),
+                "voice": p.get("voice", DEFAULT_VOICE),
+                "rate": p.get("voiceRate", DEFAULT_RATE),
+            }
+    return agents
+
+
+AGENTS = load_agents()
+print(f"[agent-server] 已从 agents.json 载入 {len(AGENTS)} 个人物配置：{list(AGENTS.keys())}", flush=True)
+
+
+def edge_tts_synthesize(text, voice=None, rate=None):
     """用 edge-tts 把文字合成 mp3 + 句边界。返回 (base64音频, boundaries)；失败返回 (None, [])。"""
     if not TTS_ENABLED or not text:
         return None, []
+    voice = voice or DEFAULT_VOICE
+    rate = rate or DEFAULT_RATE
     try:
         import edge_tts  # 延迟导入：没装也不影响文字对话
 
         async def _run():
-            comm = edge_tts.Communicate(text, TTS_VOICE, rate=TTS_RATE, pitch=TTS_PITCH)
+            comm = edge_tts.Communicate(text, voice, rate=rate, pitch=TTS_PITCH)
             audio = bytearray()
             bounds = []
             async for chunk in comm.stream():
@@ -103,9 +172,9 @@ SYSTEM_PROMPT = (
 )
 
 
-def call_deepseek(api_key, user_question, history=None):
+def call_deepseek(api_key, user_question, history=None, system_prompt=None):
     """调用 DeepSeek，返回回答文本。history 为多轮对话列表 [{role, content}]。"""
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": system_prompt or FALLBACK_AGENT["system"]}]
     if history:
         messages.extend(history)
     messages.append({"role": "user", "content": user_question})
@@ -172,9 +241,15 @@ class Handler(BaseHTTPRequestHandler):
 
         question = (body.get("question") or "").strip()
         history = body.get("history") or []
+        agent_id = (body.get("agentId") or "").strip()
         if not question:
             self._send_json(400, {"error": "缺少 question 字段"})
             return
+
+        # 按 agentId 取人设/音色；找不到就退回兜底人物，绝不中断对话
+        agent = AGENTS.get(agent_id, FALLBACK_AGENT)
+        if agent_id and agent_id not in AGENTS:
+            print(f"[agent-server] 未知 agentId={agent_id}，使用兜底人设", flush=True)
 
         env = load_env(ENV_PATH)
         api_key = env.get("DEEPSEEK_API_KEY", "").strip()
@@ -186,14 +261,14 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         try:
-            answer = call_deepseek(api_key, question, history)
-            # 实时配音：把回答合成 mp3 + 句边界（失败则降级纯文字）
-            audio_b64, boundaries = edge_tts_synthesize(answer)
+            answer = call_deepseek(api_key, question, history, agent["system"])
+            # 实时配音：按该人物自己的音色合成（失败则降级纯文字）
+            audio_b64, boundaries = edge_tts_synthesize(answer, agent["voice"], agent["rate"])
             result = {"answer": answer}
             if audio_b64:
                 result["audio"] = audio_b64
                 result["boundaries"] = boundaries
-                result["voice"] = TTS_VOICE
+                result["voice"] = agent["voice"]
             self._send_json(200, result)
         except Exception as e:  # noqa: BLE001
             self._send_json(502, {"error": str(e)})

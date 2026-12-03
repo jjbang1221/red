@@ -1,7 +1,7 @@
 {
-  "greeting": {
+  "luding-soldier-1::greeting": {
     "text": "同志，你从桥那头来？我是四团的李满仓。",
-    "src": "assets/audio/agents/greeting.mp3",
+    "src": "assets/audio/agents/luding-soldier-1__greeting.mp3",
     "boundaries": [
       {
         "offset": 0.1,
@@ -13,11 +13,12 @@
         "duration": 2.75,
         "text": "我是四团的李满仓。"
       }
-    ]
+    ],
+    "voice": "zh-CN-YunjianNeural"
   },
-  "duoqiao": {
+  "luding-soldier-1::duoqiao": {
     "text": "五月二十九一早，桥板叫对头抽走大半，就剩十三根铁索。我们二十二个人抓着铁索往前扑，枪子儿擦着耳朵飞。",
-    "src": "assets/audio/agents/duoqiao.mp3",
+    "src": "assets/audio/agents/luding-soldier-1__duoqiao.mp3",
     "boundaries": [
       {
         "offset": 0.1,
@@ -29,11 +30,12 @@
         "duration": 5.694,
         "text": "我们二十二个人抓着铁索往前扑，枪子儿擦着耳朵飞。"
       }
-    ]
+    ],
+    "voice": "zh-CN-YunjianNeural"
   },
-  "duoqiao-chong": {
+  "luding-soldier-1::duoqiao-chong": {
     "text": "攀着铁索，脚底下踩的是木板子。火把把铁索烧得烫手，谁也没松手。",
-    "src": "assets/audio/agents/duoqiao-chong.mp3",
+    "src": "assets/audio/agents/luding-soldier-1__duoqiao-chong.mp3",
     "boundaries": [
       {
         "offset": 0.1,
@@ -45,22 +47,24 @@
         "duration": 4.306,
         "text": "火把把铁索烧得烫手，谁也没松手。"
       }
-    ]
+    ],
+    "voice": "zh-CN-YunjianNeural"
   },
-  "duoqiao-zhanyou": {
+  "luding-soldier-1::duoqiao-zhanyou": {
     "text": "怕啥子哟，看到前面弟兄倒下去，眼里都是火，就想着冲过去。",
-    "src": "assets/audio/agents/duoqiao-zhanyou.mp3",
+    "src": "assets/audio/agents/luding-soldier-1__duoqiao-zhanyou.mp3",
     "boundaries": [
       {
         "offset": 0.1,
         "duration": 7.214,
         "text": "怕啥子哟，看到前面弟兄倒下去，眼里都是火，就想着冲过去。"
       }
-    ]
+    ],
+    "voice": "zh-CN-YunjianNeural"
   },
-  "dangbing": {
+  "luding-soldier-1::dangbing": {
     "text": "我是江西老表，家里几辈子种地，饭都吃不饱。红军来了，分了田，我就跟着队伍走了。",
-    "src": "assets/audio/agents/dangbing.mp3",
+    "src": "assets/audio/agents/luding-soldier-1__dangbing.mp3",
     "boundaries": [
       {
         "offset": 0.1,
@@ -72,11 +76,12 @@
         "duration": 4.778,
         "text": "红军来了，分了田，我就跟着队伍走了。"
       }
-    ]
+    ],
+    "voice": "zh-CN-YunjianNeural"
   },
-  "dangbing-jia": {
+  "luding-soldier-1::dangbing-jia": {
     "text": "娘还在家。走的时候她塞给我一双布鞋，我一直舍不得穿。",
-    "src": "assets/audio/agents/dangbing-jia.mp3",
+    "src": "assets/audio/agents/luding-soldier-1__dangbing-jia.mp3",
     "boundaries": [
       {
         "offset": 0.1,
@@ -88,11 +93,12 @@
         "duration": 4.889,
         "text": "走的时候她塞给我一双布鞋，我一直舍不得穿。"
       }
-    ]
+    ],
+    "voice": "zh-CN-YunjianNeural"
   },
-  "guoqiao": {
+  "luding-soldier-1::guoqiao": {
     "text": "过了桥，队伍接着往前走。不拿老百姓一针一线，宿营就在屋檐底下睡。",
-    "src": "assets/audio/agents/guoqiao.mp3",
+    "src": "assets/audio/agents/luding-soldier-1__guoqiao.mp3",
     "boundaries": [
       {
         "offset": 0.1,
@@ -104,17 +110,19 @@
         "duration": 4.75,
         "text": "不拿老百姓一针一线，宿营就在屋檐底下睡。"
       }
-    ]
+    ],
+    "voice": "zh-CN-YunjianNeural"
   },
-  "guoqiao-xiang": {
+  "luding-soldier-1::guoqiao-xiang": {
     "text": "想着等革命成了，回江西种地，让娘过上好日子。",
-    "src": "assets/audio/agents/guoqiao-xiang.mp3",
+    "src": "assets/audio/agents/luding-soldier-1__guoqiao-xiang.mp3",
     "boundaries": [
       {
         "offset": 0.1,
         "duration": 5.894,
         "text": "想着等革命成了，回江西种地，让娘过上好日子。"
       }
-    ]
+    ],
+    "voice": "zh-CN-YunjianNeural"
   }
 }

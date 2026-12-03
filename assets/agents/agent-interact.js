@@ -783,7 +783,9 @@ export class AgentInteract {
     const manifest = await this._loadTtsManifest();
     // 竞态保护：等待加载期间用户可能点了别的台词/关闭卡片
     if (this.currentLineId !== lineId || !this.card) return;
-    const entry = manifest && manifest[lineId];
+    // manifest 的 key 是 "agentId::lineId"，不同人物同名台词不会串
+    const key = (agent && agent.cfg ? agent.cfg.id : '') + '::' + lineId;
+    const entry = manifest && (manifest[key] || manifest[lineId]);
     if (!entry) {
       this._setSpeakBar(false);
       return;
@@ -895,7 +897,11 @@ export class AgentInteract {
       const res = await fetch(LLM_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, history: this.dialog.history }),
+        body: JSON.stringify({
+          question,
+          history: this.dialog.history,
+          agentId: agent.cfg.id,   // 后端据此选该人物的人设与音色
+        }),
       });
       const data = await res.json();
       if (data.answer) {
