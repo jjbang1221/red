@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { GLTFLoader } from '../vendor/GLTFLoader.js';
 
 // 街市人物智能体交互层
 // ============================================================
@@ -45,22 +46,88 @@ export class AgentInteract {
     this.TURN_DURATION = 620;   // 转身时长（毫秒）
     this._motions = [];         // 可同时存在多个转身（切换人物时旧的还要转回去）
 
+    // 待机小动作：静态 mesh 只做整体 Y 位移 + Z 微晃，绝不碰转身用的 rotation.y
+    this.IDLE_ENABLED = true;
+    this.BREATH_AMP = 0.02;     // 呼吸起伏幅度（世界单位）
+    this.BREATH_SPEED = 1.8;    // rad/s，约 3.5 秒一轮
+    this.SWAY_AMP = 0.015;      // 重心微晃幅度（rad，约 0.86°）
+    this.SWAY_SPEED = 0.7;      // 约 9 秒一轮
+    this.IDLE_STEP = 60;        // 节流：60ms 算一次
+    this._idleAt = 0;
+    this._idleT = 0;
+    this._swayWeight = 1;       // 卡片打开时平滑降到 0（站定说话）
+
+    // 骨骼动画（Tripo 导出）：挂到静态节点下面，隐藏原静态 mesh。
+    // 这样转身/呼吸/射线点击/卡片跟随都自动继承，不改主流程。
+    this.ANIM_ENABLED = true;
+    this.ANIM_URL = './tripo_convert_walk.glb';   // 相对 agent-interact.js，同目录
+    this.ANIM_TARGET = 'People_supplied_marcher-male'; // 只给李满仓换
+    this.ANIM_HEIGHT = 2.6;     // 原静态人物世界高度约 2.56；导出模型本地高 1.0
+    this.ANIM_FACE_OFFSET = 0;  // 待实测：若动画模型朝向不对，改这个值（弧度）
+    this._mixers = [];          // {mixer, agent} 每个动画人物一个
+    this._lastAnimAt = 0;
+
     // 麦克风 SVG 图标
     this.MIC_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M19 11a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V20H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-2.08A7 7 0 0 0 19 11z"/></svg>';
   }
 
-  // ---------- 动画：卡片跟随 + 人物转身 ----------
+  // ---------- 动画：卡片跟随 + 人物转身 + 待机小动作 ----------
   _animate() {
     this._frame = 0;
     let needMore = this._updateMotions();
+    if (this._updateMixers()) needMore = true;
     if (this.activeAgent && this.card) {
       this._updateCardPosition();
       needMore = true;
     }
+    if (this._updateIdle()) needMore = true;
     if (needMore) this._frame = requestAnimationFrame(this._loop);
   }
   _startLoop() {
     if (!this._frame) this._frame = requestAnimationFrame(this._loop);
+  }
+
+  // 骨骼动画：每帧推进 AnimationMixer。动画模型只是静态节点的子节点，
+  // 转身/呼吸改的是父节点，两者互不干扰。
+  _updateMixers() {
+    if (!this._mixers.length) return false;
+    if (this.stationId && this.view.id !== this.stationId) return false;
+    const now = performance.now();
+    // 首帧或切站后 dt 会异常大，钳制到 0.1s 防止动画瞬间跳帧
+    const dt = this._lastAnimAt ? Math.min(0.1, (now - this._lastAnimAt) / 1000) : 0;
+    this._lastAnimAt = now;
+    for (const item of this._mixers) item.mixer.update(dt);
+    if (!this.view.needsAnimation || !this.view.needsAnimation()) this.view.render();
+    return true;
+  }
+
+  // 待机小动作：呼吸上下 + 重心左右微晃。与转身（rotation.y）完全分离。
+  _updateIdle() {
+    if (!this.IDLE_ENABLED || !this.agents.length) return false;
+    // 切到其他站点就停掉待机循环，不在无关场景里空转渲染
+    if (this.stationId && this.view.id !== this.stationId) return false;
+    // 尊重系统"减少动态效果"设置，也避免演示时不必要的性能开销
+    if (this.view.reduced && this.view.reduced.matches) return false;
+    const now = performance.now();
+    if (now - this._idleAt < this.IDLE_STEP) return true; // 节流，但保持循环活着
+    const dt = Math.min(0.25, (now - this._idleAt) / 1000);
+    this._idleAt = now;
+    this._idleT += dt;
+
+    // 卡片打开时重心晃平滑归零，人站定说话；关闭后恢复
+    const targetWeight = this.activeAgent ? 0 : 1;
+    this._swayWeight += (targetWeight - this._swayWeight) * Math.min(1, dt * 3);
+
+    const breath = Math.sin(this._idleT * this.BREATH_SPEED) * this.BREATH_AMP;
+    const sway = Math.sin(this._idleT * this.SWAY_SPEED) * this.SWAY_AMP * this._swayWeight;
+    for (const a of this.agents) {
+      const obj = a.object3d;
+      obj.position.y = a.baseY + breath;
+      obj.rotation.z = a.baseRoll + sway;
+    }
+    // 泸定场景本身一直在渲染河水；仅在场景静止时手动刷新
+    if (!this.view.needsAnimation || !this.view.needsAnimation()) this.view.render();
+    return true;
   }
 
   // ---------- 人物姿态：转身面向观众 ----------
@@ -124,9 +191,66 @@ export class AgentInteract {
     return this._motions.length > 0;
   }
 
+  // ---------- 骨骼动画：给李满仓挂上 Tripo 导出的 walk ----------
+  async _attachWalkAnimation(agent) {
+    if (!this.ANIM_ENABLED) return;
+    try {
+      const url = new URL(this.ANIM_URL, import.meta.url);
+      const gltf = await new GLTFLoader().loadAsync(url.href);
+      const model = gltf.scene;
+      const clip = gltf.animations.find(a => a.name === 'walk') || gltf.animations[0];
+      if (!clip) { console.warn('[agent] 动画 GLB 里没有动画片段，跳过'); return; }
+
+      // 原静态人物本地高度：用包围盒 y / 世界缩放，得到未缩放高度
+      const orig = agent.object3d;
+      const box = new THREE.Box3().setFromObject(orig);
+      const size = box.getSize(new THREE.Vector3());
+      const ws = new THREE.Vector3();
+      orig.getWorldScale(ws);
+      const origLocalH = ws.y > 0 ? size.y / ws.y : this.ANIM_HEIGHT;
+
+      // 幂等：切站回来若已有动画子节点，先移除旧的再挂（场景若被复用）
+      if (agent.animModel && agent.animModel.parent === orig) {
+        orig.remove(agent.animModel);
+        const old = this._mixers.findIndex(m => m.agent === agent);
+        if (old >= 0) { this._mixers[old].mixer.stopAllAction(); this._mixers.splice(old, 1); }
+      }
+
+      // 隐藏原静态人物（14 个部件），只留节点壳做点击/转身/卡片锚点。
+      // Raycaster 不检查 visible，隐藏后仍能点中；子节点动画模型也能命中。
+      orig.traverse(o => { if (o.isMesh) o.visible = false; });
+
+      // 模型本地高 1.0 → 缩放到原人物高度；脚底对齐原节点原点
+      const localBox = new THREE.Box3().setFromObject(model);
+      const modelH = localBox.max.y - localBox.min.y || 1;
+      const s = origLocalH / modelH;
+      model.scale.setScalar(s);
+      model.position.y = -localBox.min.y * s;   // 脚底落在 y=0
+      model.rotation.y = this.ANIM_FACE_OFFSET;
+      // 作为子节点挂上：继承父节点转身、呼吸、位移
+      orig.add(model);
+
+      const mixer = new THREE.AnimationMixer(model);
+      const action = mixer.clipAction(clip);
+      action.setLoop(THREE.LoopRepeat, Infinity);
+      action.play();
+      this._mixers.push({ mixer, agent, action });
+      agent.animated = true;
+      agent.animModel = model;
+      this._lastAnimAt = 0;
+      console.log('[agent] 骨骼动画已挂上：clip=' + clip.name +
+        '，原高=' + origLocalH.toFixed(2) + '，模型高=' + modelH.toFixed(2) +
+        '，缩放=' + s.toFixed(2));
+    } catch (e) {
+      // 加载失败不影响静态版本演示
+      console.warn('[agent] 骨骼动画加载失败，沿用静态人物：', e && e.message);
+    }
+  }
+
   // ---------- 加载 ----------
   async load(stationId) {
     this.dispose();
+    this.stationId = stationId;
     if (!this.config) {
       const res = await fetch(new URL('./agents.json', import.meta.url));
       this.config = await res.json();
@@ -150,8 +274,16 @@ export class AgentInteract {
       });
       if (object3d) {
         // 记录初始朝向，关闭卡片时转回去，不破坏原场景布局
-        this.agents.push({ cfg, object3d, localHeadY: null, baseYaw: object3d.rotation.y });
-        console.log('[agent] 人物 ' + cfg.name + ' 初始朝向 y=' + object3d.rotation.y.toFixed(3));
+        this.agents.push({
+          cfg, object3d, localHeadY: null,
+          baseYaw: object3d.rotation.y,
+          baseY: object3d.position.y,
+          baseRoll: object3d.rotation.z,
+        });
+        console.log('[agent] 人物 ' + cfg.name + ' 初始朝向 y=' + object3d.rotation.y.toFixed(3) +
+          '，高度 y=' + object3d.position.y.toFixed(3));
+        // 只给指定人物挂骨骼动画，异步进行，失败不影响静态版本
+        if (cfg.targetNode === this.ANIM_TARGET) this._attachWalkAnimation(this.agents[this.agents.length - 1]);
       }
     }
     console.log('[agent] 成功匹配到的人物数量：', this.agents.length);
@@ -160,6 +292,9 @@ export class AgentInteract {
       const stage = this.view.stage;
       stage.addEventListener('pointerdown', this._boundDown);
       stage.addEventListener('pointerup', this._boundUp);
+      // 待机动作不依赖卡片，场景加载后就把循环点起来
+      this._idleAt = performance.now();
+      this._startLoop();
     }
   }
 
@@ -169,7 +304,11 @@ export class AgentInteract {
       stage.removeEventListener('pointerdown', this._boundDown);
       stage.removeEventListener('pointerup', this._boundUp);
     }
+    if (this._frame) { cancelAnimationFrame(this._frame); this._frame = 0; }
     this._hideCard();
+    for (const item of this._mixers) item.mixer.stopAllAction();
+    this._mixers = [];
+    this._lastAnimAt = 0;
     this.agents = [];
     this.activeAgent = null;
     this._motions = [];
@@ -211,6 +350,23 @@ export class AgentInteract {
     }
   }
 
+  // 走路动画平滑停下/恢复：点击后站定再转身，避免边走边转"画圆飘"
+  _setWalking(agent, walking) {
+    if (!agent) return;
+    const item = this._mixers.find(m => m.agent === agent);
+    if (!item) { console.log('[agent] 走路切换跳过：找不到 mixer', agent.cfg.name); return; }
+    const { action } = item;
+    console.log('[agent] 走路切换：' + agent.cfg.name + ' walking=' + walking +
+      ' 当前权重=' + action.getEffectiveWeight().toFixed(3));
+    if (walking) {
+      // reset 清掉上次 fadeOut 的插值；显式设权重 1 + fadeIn 保证能恢复
+      action.reset().setLoop(THREE.LoopRepeat, Infinity).setEffectiveWeight(1).fadeIn(0.25).play();
+    } else {
+      // 0.18 秒内把权重降到 0，骨骼回到静止姿态（不是硬暂停，避免定格在迈步瞬间）
+      action.fadeOut(0.18);
+    }
+  }
+
   // ---------- 卡片显示/关闭 ----------
   _showCard(agent) {
     this._hideCard();
@@ -225,9 +381,12 @@ export class AgentInteract {
     obj.getWorldScale(scale);
     agent.localHeadY = scale.y > 0 ? size.y / scale.y : 2.2;
 
+    // 先让走路停下并站定，再转身。fadeOut 0.18s 后再启动转身，避免边走边转。
+    this._setWalking(agent, false);
+    setTimeout(() => { if (this.activeAgent === agent) this._turnToCamera(agent); }, 200);
+
     this._buildCard(agent);
     this._startLoop();
-    this._turnToCamera(agent);
   }
 
   _hideCard() {
@@ -236,8 +395,25 @@ export class AgentInteract {
     if (this.card && this.card.root) this.card.root.remove();
     this.card = null;
     this.activeAgent = null;
-    if (leaving) this._turnBack(leaving);
-    else if (this._frame) { cancelAnimationFrame(this._frame); this._frame = 0; }
+    if (leaving) {
+      console.log('[agent] 关闭卡片：转回原朝向 baseYaw=' +
+        (leaving.baseYaw != null ? leaving.baseYaw.toFixed(3) : 'null'));
+      this._turnBack(leaving);
+      // 转回原朝向后（TURN_DURATION*0.7 ≈ 434ms）再恢复走路
+      setTimeout(() => {
+        // activeAgent===leaving 说明又被重新点开了，别再把人设回走路
+        if (this.activeAgent !== leaving) {
+          // 兜底：转身动画若被打断，强制归位到初始朝向，再恢复走路
+          if (leaving.baseYaw != null) leaving.object3d.rotation.y = leaving.baseYaw;
+          this._motions = this._motions.filter(m => m.agent !== leaving);
+          console.log('[agent] 恢复走路：y=' + leaving.object3d.rotation.y.toFixed(3) +
+            ' baseYaw=' + (leaving.baseYaw != null ? leaving.baseYaw.toFixed(3) : 'null'));
+          this._setWalking(leaving, true);
+          this._startLoop();
+        }
+      }, 460);
+    }
+    // 不再 cancel 主循环：待机/走路需要循环常驻，只在 dispose() 停
   }
 
   // 停掉当前朗读并解绑（切换话题/关闭卡片时调用）
