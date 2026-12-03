@@ -1,0 +1,177 @@
+/* 街市人物智能体 · 统一对话卡片 */
+.agent-card {
+  position: absolute;
+  width: 300px;
+  transform: translate(-50%, -100%);
+  z-index: 30;
+  pointer-events: auto;
+  background: rgba(24, 26, 32, 0.95);
+  color: #f3ede2;
+  border: 1px solid #b98a4d;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .5);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+/* 指向人物头顶的小三角 */
+.agent-card::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  border: 9px solid transparent;
+  border-top-color: rgba(24, 26, 32, 0.95);
+  border-bottom: 0;
+}
+
+/* 名字 */
+.agent-card-head {
+  font-size: 17px;
+  font-weight: 600;
+  color: #e7c9a0;
+}
+
+/* 内容文字 */
+.agent-card-body {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #f3ede2;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* 文音协同：逐句高亮（当前朗读句） */
+.agent-sent {
+  border-radius: 4px;
+  padding: 1px 2px;
+  margin: 0 -2px;
+  transition: background .2s ease, color .2s ease;
+}
+.agent-sent.speaking {
+  background: rgba(232, 201, 138, 0.9);
+  color: #2a2015;
+  box-shadow: 0 0 8px rgba(232, 201, 138, 0.4);
+}
+
+/* 朗读控制条 */
+.agent-card-speakbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.agent-card-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 3px 9px;
+  color: #e8c98a;
+  background: rgba(232, 201, 138, 0.08);
+  border: 1px solid rgba(232, 201, 138, 0.45);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.agent-card-replay:hover {
+  background: rgba(232, 201, 138, 0.2);
+}
+.agent-card-speaktip {
+  font-size: 11px;
+  color: rgba(232, 201, 138, 0.75);
+}
+
+/* 话题按钮区 */
+.agent-card-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.agent-card-topic {
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #f3ede2;
+  background: #3a3732;
+  border: 1px solid #55504a;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.agent-card-topic:hover {
+  background: #4a463f;
+  border-color: #b98a4d;
+}
+.agent-card-topic-back {
+  color: #e7c9a0;
+  border-style: dashed;
+}
+
+/* 输入区 */
+.agent-card-inputwrap {
+  display: flex;
+  gap: 6px;
+}
+.agent-card-mic {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  color: #c9c2b6;
+  background: #3a3732;
+  border: 1px solid #55504a;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.agent-card-mic:hover {
+  background: #4a463f;
+  border-color: #b98a4d;
+  color: #f3ede2;
+}
+.agent-card-mic.listening {
+  background: #5a2f2a;
+  border-color: #e05a4a;
+  color: #ff6b5a;
+  animation: mic-pulse 0.8s ease-in-out infinite;
+}
+@keyframes mic-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+.agent-card-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: #f3ede2;
+  background: rgba(20, 24, 34, 0.94);
+  border: 1px solid #55504a;
+  border-radius: 8px;
+  padding: 9px 12px;
+  outline: none;
+}
+.agent-card-input:focus {
+  border-color: #b98a4d;
+}
+.agent-card-input::placeholder {
+  color: #8a847a;
+}
+.agent-card-send {
+  flex: none;
+  font-size: 14px;
+  color: #1c1a16;
+  background: #e7c9a0;
+  border: none;
+  border-radius: 8px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.agent-card-send:hover {
+  background: #f0d9b8;
+}

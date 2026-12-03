@@ -7,6 +7,7 @@ import { LudingCurrent } from './luding-current.js?v=luding-final-20261124-6';
 import { makeValleyEnvironment } from './bridge-materials.js?v=cinema-20261121';
 import { tableaux } from './scene-studies.js?v=cinema-20261121';
 import { refineLandscapeSurfaces } from './landscape-surfaces.js?v=surface-refine-20261128-12';
+import { AgentInteract } from './agents/agent-interact.js';
 
 // Captions describe the depicted scene, including sites represented by a regional POI.
 export const historyScenes = {
@@ -339,6 +340,11 @@ export class HistoryView {
       this.scene.fog=null;
       this.reset();
       this.schedule();
+      // 街市人物智能体：在场景就绪后点亮可交互人物（失败不影响主流程）
+      if (id === 'luding') {
+        this.agentInteract ??= new AgentInteract(this);
+        this.agentInteract.load(id).catch(() => {});
+      }
       return true;
     } catch (error) {
       disposeModel(model);

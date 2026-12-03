@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "stations": {
+    "luding": {
+      "agents": [
+        {
+          "id": "luding-soldier-1",
+          "name": "李满仓",
+          "role": "red_army",
+          "targetNode": "People_supplied_marcher-male",
+          "worldPosition": [-32, 8.34, -0.85],
+          "height": 1.59,
+
+          "persona": {
+            "identity": "江西苏区老表，红一军团四团夺桥战士",
+            "personality": "热血、直率、憨厚，二十出头",
+            "speech": "带江西方言口语，说话简短",
+            "fallback": "这事我不晓得，同志你要不听听我们过桥那会儿……"
+          },
+
+          "greeting": "同志，你从桥那头来？我是四团的李满仓。",
+
+          "topics": [
+            {
+              "id": "duoqiao",
+              "label": "夺桥那一夜",
+              "text": "五月二十九一早，桥板叫对头抽走大半，就剩十三根铁索。我们二十二个人抓着铁索往前扑，枪子儿擦着耳朵飞。",
+              "followUp": [
+                {
+                  "id": "duoqiao-chong",
+                  "label": "你们怎么冲过去的？",
+                  "text": "攀着铁索，脚底下踩的是木板子。火把把铁索烧得烫手，谁也没松手。"
+                },
+                {
+                  "id": "duoqiao-zhanyou",
+                  "label": "那时候你怕不怕？",
+                  "text": "怕啥子哟，看到前面弟兄倒下去，眼里都是火，就想着冲过去。"
+                }
+              ]
+            },
+            {
+              "id": "dangbing",
+              "label": "我为什么当红军",
+              "text": "我是江西老表，家里几辈子种地，饭都吃不饱。红军来了，分了田，我就跟着队伍走了。",
+              "followUp": [
+                {
+                  "id": "dangbing-jia",
+                  "label": "家里还有谁？",
+                  "text": "娘还在家。走的时候她塞给我一双布鞋，我一直舍不得穿。"
+                }
+              ]
+            },
+            {
+              "id": "guoqiao",
+              "label": "过了桥之后",
+              "text": "过了桥，队伍接着往前走。不拿老百姓一针一线，宿营就在屋檐底下睡。",
+              "followUp": [
+                {
+                  "id": "guoqiao-xiang",
+                  "label": "往后有什么念想？",
+                  "text": "想着等革命成了，回江西种地，让娘过上好日子。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

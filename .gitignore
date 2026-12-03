@@ -9,6 +9,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+# 大模型密钥，绝不提交
+.env
+*.env
+tools/.env
+
 # Local transfer state, build logs and delivered archives.
 /output/ecs-deploy/known_hosts
 /output/ecs-deploy/*.tar

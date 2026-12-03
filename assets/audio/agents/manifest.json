@@ -1,0 +1,120 @@
+{
+  "greeting": {
+    "text": "同志，你从桥那头来？我是四团的李满仓。",
+    "src": "assets/audio/agents/greeting.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 3.061,
+        "text": "同志，你从桥那头来？"
+      },
+      {
+        "offset": 3.111,
+        "duration": 2.75,
+        "text": "我是四团的李满仓。"
+      }
+    ]
+  },
+  "duoqiao": {
+    "text": "五月二十九一早，桥板叫对头抽走大半，就剩十三根铁索。我们二十二个人抓着铁索往前扑，枪子儿擦着耳朵飞。",
+    "src": "assets/audio/agents/duoqiao.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 6.228,
+        "text": "五月二十九一早，桥板叫对头抽走大半，就剩十三根铁索。"
+      },
+      {
+        "offset": 6.278,
+        "duration": 5.694,
+        "text": "我们二十二个人抓着铁索往前扑，枪子儿擦着耳朵飞。"
+      }
+    ]
+  },
+  "duoqiao-chong": {
+    "text": "攀着铁索，脚底下踩的是木板子。火把把铁索烧得烫手，谁也没松手。",
+    "src": "assets/audio/agents/duoqiao-chong.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 3.839,
+        "text": "攀着铁索，脚底下踩的是木板子。"
+      },
+      {
+        "offset": 3.889,
+        "duration": 4.306,
+        "text": "火把把铁索烧得烫手，谁也没松手。"
+      }
+    ]
+  },
+  "duoqiao-zhanyou": {
+    "text": "怕啥子哟，看到前面弟兄倒下去，眼里都是火，就想着冲过去。",
+    "src": "assets/audio/agents/duoqiao-zhanyou.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 7.214,
+        "text": "怕啥子哟，看到前面弟兄倒下去，眼里都是火，就想着冲过去。"
+      }
+    ]
+  },
+  "dangbing": {
+    "text": "我是江西老表，家里几辈子种地，饭都吃不饱。红军来了，分了田，我就跟着队伍走了。",
+    "src": "assets/audio/agents/dangbing.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 5.047,
+        "text": "我是江西老表，家里几辈子种地，饭都吃不饱。"
+      },
+      {
+        "offset": 5.097,
+        "duration": 4.778,
+        "text": "红军来了，分了田，我就跟着队伍走了。"
+      }
+    ]
+  },
+  "dangbing-jia": {
+    "text": "娘还在家。走的时候她塞给我一双布鞋，我一直舍不得穿。",
+    "src": "assets/audio/agents/dangbing-jia.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.631,
+        "text": "娘还在家。"
+      },
+      {
+        "offset": 1.681,
+        "duration": 4.889,
+        "text": "走的时候她塞给我一双布鞋，我一直舍不得穿。"
+      }
+    ]
+  },
+  "guoqiao": {
+    "text": "过了桥，队伍接着往前走。不拿老百姓一针一线，宿营就在屋檐底下睡。",
+    "src": "assets/audio/agents/guoqiao.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 3.033,
+        "text": "过了桥，队伍接着往前走。"
+      },
+      {
+        "offset": 3.083,
+        "duration": 4.75,
+        "text": "不拿老百姓一针一线，宿营就在屋檐底下睡。"
+      }
+    ]
+  },
+  "guoqiao-xiang": {
+    "text": "想着等革命成了，回江西种地，让娘过上好日子。",
+    "src": "assets/audio/agents/guoqiao-xiang.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 5.894,
+        "text": "想着等革命成了，回江西种地，让娘过上好日子。"
+      }
+    ]
+  }
+}
