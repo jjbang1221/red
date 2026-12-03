@@ -36,20 +36,92 @@ export class AgentInteract {
     // 卡片相对头顶的下压偏移（世界单位，负值往下贴近头顶）
     this.HEAD_OFFSET = -0.9;
 
+    // 人物姿态：GLB 里的红军是静态 mesh（无骨骼、无动画），只能用代码转整个节点
+    this.MOTION_ENABLED = true;
+    // 实测校准：Tripo 这个红军模型的正面是局部 +X（不是 +Z），
+    // 而 _turnToCamera 按 +Z 算，所以要补 -90° 才能让正脸对准相机。
+    this.FACE_FRONT = 1;
+    this.FACE_OFFSET = -Math.PI / 2;
+    this.TURN_DURATION = 620;   // 转身时长（毫秒）
+    this._motions = [];         // 可同时存在多个转身（切换人物时旧的还要转回去）
+
     // 麦克风 SVG 图标
     this.MIC_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M19 11a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V20H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-2.08A7 7 0 0 0 19 11z"/></svg>';
   }
 
-  // ---------- 动画：卡片存在就每帧投影跟随 ----------
+  // ---------- 动画：卡片跟随 + 人物转身 ----------
   _animate() {
     this._frame = 0;
+    let needMore = this._updateMotions();
     if (this.activeAgent && this.card) {
       this._updateCardPosition();
-      this._frame = requestAnimationFrame(this._loop);
+      needMore = true;
     }
+    if (needMore) this._frame = requestAnimationFrame(this._loop);
   }
   _startLoop() {
     if (!this._frame) this._frame = requestAnimationFrame(this._loop);
+  }
+
+  // ---------- 人物姿态：转身面向观众 ----------
+  // 静态 mesh 只能整体转 rotation.y。目标角度 = 从人物指向相机的水平方向。
+  _turnToCamera(agent) {
+    if (!this.MOTION_ENABLED) return;
+    const obj = agent.object3d;
+    const world = new THREE.Vector3();
+    obj.getWorldPosition(world);
+    const cam = this.view.camera.position;
+    const dx = cam.x - world.x, dz = cam.z - world.z;
+    // 人物默认正面朝 +Z（FACE_FRONT=1）；若模型实际朝 -Z，把 FACE_FRONT 改成 -1
+    let target = Math.atan2(this.FACE_FRONT * dx, this.FACE_FRONT * dz);
+    // 父节点若有旋转，折算到局部
+    const parent = obj.parent;
+    if (parent) {
+      const pw = new THREE.Quaternion();
+      parent.getWorldQuaternion(pw);
+      const inv = pw.clone().invert();
+      const local = new THREE.Vector3(dx, 0, dz).applyQuaternion(inv);
+      target = Math.atan2(this.FACE_FRONT * local.x, this.FACE_FRONT * local.z);
+    }
+    target += this.FACE_OFFSET;
+    console.log('[agent] 转身诊断：人物世界坐标=(' + world.x.toFixed(2) + ',' + world.z.toFixed(2) +
+      ') 相机=(' + cam.x.toFixed(2) + ',' + cam.z.toFixed(2) +
+      ') 方向角=' + Math.atan2(dz, dx).toFixed(3) +
+      ' 最终目标y=' + target.toFixed(3) + '（初始 ' + agent.baseYaw.toFixed(3) + '）');
+    this._startTurn(agent, target, this.TURN_DURATION);
+  }
+
+  _turnBack(agent) {
+    if (!this.MOTION_ENABLED || agent.baseYaw == null) return;
+    this._startTurn(agent, agent.baseYaw, this.TURN_DURATION * 0.7);
+  }
+
+  _startTurn(agent, to, duration) {
+    const obj = agent.object3d;
+    const from = obj.rotation.y;
+    // 取最短弧，避免绕远路转一大圈
+    let delta = to - from;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    if (Math.abs(delta) < 0.01) return;
+    // 同一人物的旧动画先丢弃，避免打架；不同人物互不干扰
+    this._motions = this._motions.filter(m => m.agent !== agent);
+    this._motions.push({ agent, from, to: from + delta, start: performance.now(), duration });
+    this._startLoop();
+  }
+
+  _updateMotions() {
+    if (!this._motions.length) return false;
+    const now = performance.now();
+    this._motions = this._motions.filter(m => {
+      const t = Math.min(1, (now - m.start) / m.duration);
+      const e = t * t * (3 - 2 * t); // smoothstep 缓入缓出
+      m.agent.object3d.rotation.y = m.from + (m.to - m.from) * e;
+      return t < 1;
+    });
+    // 场景本身静止时也要手动触发渲染，否则看不到转身
+    if (!this.view.needsAnimation || !this.view.needsAnimation()) this.view.render();
+    return this._motions.length > 0;
   }
 
   // ---------- 加载 ----------
@@ -76,7 +148,11 @@ export class AgentInteract {
       scene.traverse(obj => {
         if (!object3d && obj.name === cfg.targetNode) object3d = obj;
       });
-      if (object3d) this.agents.push({ cfg, object3d, localHeadY: null });
+      if (object3d) {
+        // 记录初始朝向，关闭卡片时转回去，不破坏原场景布局
+        this.agents.push({ cfg, object3d, localHeadY: null, baseYaw: object3d.rotation.y });
+        console.log('[agent] 人物 ' + cfg.name + ' 初始朝向 y=' + object3d.rotation.y.toFixed(3));
+      }
     }
     console.log('[agent] 成功匹配到的人物数量：', this.agents.length);
 
@@ -96,6 +172,7 @@ export class AgentInteract {
     this._hideCard();
     this.agents = [];
     this.activeAgent = null;
+    this._motions = [];
   }
 
   // ---------- 指针交互 ----------
@@ -150,14 +227,17 @@ export class AgentInteract {
 
     this._buildCard(agent);
     this._startLoop();
+    this._turnToCamera(agent);
   }
 
   _hideCard() {
+    const leaving = this.activeAgent;
     this._stopSpeech();
-    if (this._frame) { cancelAnimationFrame(this._frame); this._frame = 0; }
     if (this.card && this.card.root) this.card.root.remove();
     this.card = null;
     this.activeAgent = null;
+    if (leaving) this._turnBack(leaving);
+    else if (this._frame) { cancelAnimationFrame(this._frame); this._frame = 0; }
   }
 
   // 停掉当前朗读并解绑（切换话题/关闭卡片时调用）
