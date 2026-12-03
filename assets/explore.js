@@ -4,7 +4,7 @@ import {brandStage} from './brand-stage.js?v=museum-final-20261127';
 import './map-welcome.js?v=terrain-entry-20261127';
 import { TerrainView } from './terrain-view.js?v=caption-flight-guard-20261129';
 import { chapters, places } from './places.js?v=scene-fixes-20261128';
-import { HistoryView, historyScenes, detailViews } from './history-view.js?v=jiangtai-grove-prune-20261129';
+import { HistoryView, historyScenes, detailViews } from './history-view.js?v=xiangjiang-agents-5';
 import { tableaux } from './scene-studies.js?v=luding-studio-1';
 
 
@@ -364,7 +364,7 @@ function setDisplay(next) {
       arrivalStation=null;
       plate.hidden = true;
       $('modelStage').classList.remove('loading-model');
-      const labels={bridgehead:'桥头望全桥',deck:'桥上听水',pavilion:'回望桥亭',tableau:'史事现场',resident:'人物近景',guide:'行记员近景',boat:'船工与渡船',reach:'两岸尺度'};
+      const labels={bridgehead:'桥头望全桥',deck:'桥上听水',pavilion:'回望桥亭',tableau:'史事现场',resident:'人物近景',guide:'行记员近景',boat:'船工与渡船',reach:'两岸尺度',ferry:'界首渡口浮桥'};
       $('fieldShot').replaceChildren(new Option('场景机位','site'),...Object.keys(modelView.fieldShots).map(key=>new Option(labels[key],key)));
       $('fieldShot').hidden=false;
       $('fieldScale').hidden=false;
@@ -565,6 +565,9 @@ $('fieldShot').addEventListener('change',()=>{
     const [title,note]=tableaux[active.id];
     $('modelName').textContent=title;
     $('modelCaption').textContent=note;
+  }else if(kind==='ferry'){
+    $('modelName').textContent='界首渡口 · 搭浮桥';
+    $('modelCaption').textContent='灰盒构图：百姓扛门板、船工固定船只、卫生员照看伤员、指挥员维持渡口秩序。人物与动作属艺术推演，正式模型将逐人替换。';
   }else if(kind==='resident'){
     $('modelName').textContent=active.name+' · 场景人物';
     $('modelCaption').textContent='人物为场景演绎。拖动视角，可近看衣着、双手和身边的物件。';

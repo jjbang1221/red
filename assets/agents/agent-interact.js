@@ -34,8 +34,8 @@ export class AgentInteract {
     this.ttsManifest = null;    // 固定台词预合成表（懒加载）
     this.currentLineId = null;  // 当前固定台词 id（重播用）
 
-    // 卡片相对头顶的下压偏移（世界单位，负值往下贴近头顶）
-    this.HEAD_OFFSET = -0.9;
+    // 卡片相对头顶的向上偏移（世界单位）：保留约 20cm 间距，既不遮挡人物也不悬空过远
+    this.HEAD_OFFSET = 0.2;
 
     // 人物姿态：GLB 里的红军是静态 mesh（无骨骼、无动画），只能用代码转整个节点
     this.MOTION_ENABLED = true;
@@ -243,7 +243,14 @@ export class AgentInteract {
 
       // 隐藏原静态人物（14 个部件），只留节点壳做点击/转身/卡片锚点。
       // Raycaster 不检查 visible，隐藏后仍能点中；子节点动画模型也能命中。
-      orig.traverse(o => { if (o.isMesh) o.visible = false; });
+      // 记录原本可见的 mesh，dispose 时精确恢复，避免重复加载后静态人物消失。
+      agent.hiddenMeshes = [];
+      orig.traverse(o => {
+        if (o.isMesh && o.visible) {
+          o.visible = false;
+          agent.hiddenMeshes.push(o);
+        }
+      });
 
       // 模型本地高 1.0 → 统一世界高度 1.7；脚底对齐原节点原点。
       // 关键：原4红军节点自带 scale 0.62~0.68，模型作为子节点会继承该缩放，
@@ -466,14 +473,44 @@ export class AgentInteract {
     }
     if (this._frame) { cancelAnimationFrame(this._frame); this._frame = 0; }
     this._hideCard();
+
+    // 轻量路人只存在于 _mixers 中，不在 this.agents；两者都要清理。
+    const animatedAgents = new Set([
+      ...this.agents,
+      ...this._mixers.map(item => item.agent),
+    ]);
     for (const item of this._mixers) item.mixer.stopAllAction();
     this._mixers = [];
-    // 移除新增的空锚点（连同挂在其下的动画模型），否则切站后别的场景也会看到
+    for (const agent of animatedAgents) {
+      if (agent.animModel) {
+        agent.animModel.removeFromParent();
+        agent.animModel = null;
+      }
+      if (agent.hiddenMeshes) {
+        agent.hiddenMeshes.forEach(mesh => { mesh.visible = true; });
+        agent.hiddenMeshes = null;
+      }
+      agent.animated = false;
+    }
+
+    // 移除新增的空锚点（连同挂在其下的动画模型），否则切站后别的场景也会看到。
     for (const anchor of this._extraAnchors) {
       if (anchor.parent) anchor.parent.remove(anchor);
     }
     this._extraAnchors = [];
+    // 兜底：清理可能由旧版本残留的场景直挂锚点。
+    if (this.view && this.view.scene) {
+      const stray = [];
+      this.view.scene.traverse(obj => {
+        if (obj.name && obj.name.startsWith('AgentExtraWalker')) stray.push(obj);
+      });
+      stray.forEach(obj => obj.removeFromParent());
+    }
     this._lastAnimAt = 0;
+    this._patrolAt = 0;
+    this._idleAt = 0;
+    this._down = null;
+    this.stationId = null;
     this.agents = [];
     this.activeAgent = null;
     this._motions = [];
@@ -863,7 +900,11 @@ export class AgentInteract {
     const agent = this.activeAgent;
     const world = new THREE.Vector3();
     agent.object3d.getWorldPosition(world);
-    world.y += agent.localHeadY + this.HEAD_OFFSET; // HEAD_OFFSET 下压偏移，控制与头顶的距离
+    // 默认头顶上方 0.2m；不同模型可在 agents.json 用 bubbleOffset 单独校准。
+    const headOffset = agent.cfg && Number.isFinite(agent.cfg.bubbleOffset)
+      ? agent.cfg.bubbleOffset
+      : this.HEAD_OFFSET;
+    world.y += agent.localHeadY + headOffset;
     world.project(this.view.camera);
     if (world.z > 1 || world.z < -1) {
       this.card.root.style.display = 'none';
