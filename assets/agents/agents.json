@@ -71,8 +71,8 @@
           "id": "luding-water-carrier-1",
           "name": "挑水夫",
           "role": "local",
-          "targetNode": "People_supplied_old-porter001",
-          "worldPosition": [69.23, 7.996, 12.74],
+          "targetNode": "Anonymous_supplied_mountain_porter",
+          "worldPosition": [57.65, 9.769, 0.55],
           "height": 1.7,
           "persona": {
             "identity": "1935年泸定东岸桥亭旁的一名挑水夫",
