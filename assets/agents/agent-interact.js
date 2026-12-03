@@ -61,9 +61,32 @@ export class AgentInteract {
     // 这样转身/呼吸/射线点击/卡片跟随都自动继承，不改主流程。
     this.ANIM_ENABLED = true;
     this.ANIM_URL = './tripo_convert_walk.glb';   // 相对 agent-interact.js，同目录
-    this.ANIM_TARGET = 'People_supplied_marcher-male'; // 只给李满仓换
-    this.ANIM_HEIGHT = 2.6;     // 原静态人物世界高度约 2.56；导出模型本地高 1.0
+    // 四名红军的共同节点名前缀。GLTFLoader 转义实测：空格→下划线，点号直接删除：
+    // 'People supplied marcher-male.001' → 'People_supplied_marcher-male001'
+    // 所以用前缀模糊匹配，不写死完整名字（写 _001 会匹配失败）
+    this.ANIM_TARGETS = ['People_supplied_marcher-male'];
+    this.ANIM_HEIGHT = 1.7;     // 统一世界高度：所有人一样大，近大远小全交给透视相机
+                                // （原4红军缩放 0.62~0.68 不一致，会导致大小混乱）
     this.ANIM_FACE_OFFSET = 0;  // 待实测：若动画模型朝向不对，改这个值（弧度）
+    this.ANIM_STAGGER = 0.45;   // 每人错开 0.45s，避免四人动作整齐划一像机器人
+    // 沿桥来回踱步（世界 X 轴，桥的走向）
+    this.PATROL_ENABLED = true;
+    this.PATROL_RANGE = 5;      // 一般人物：左右各 5 米 = 来回 10 米
+    this.PATROL_RANGE_HERO = 3; // 李满仓：左右各 3 米 = 来回 6 米，留在画面中心当主角
+    this.PATROL_SPEED = 0.42;   // 正弦角速度，一个来回约 15 秒（慢速踱步）
+    this.PATROL_PHASE_STEP = 0.35; // 相邻人物相位错开；实测最小间距 4.59m，不穿模
+    // 场景只有 4 个红军节点，新增 4 名路人用空 Group 锚点补位
+    // 位置沿桥面轨迹安排：y 不写死，运行时从 bridge-deck.json 插值取桥面真实高度。
+    // 不放 x=-45（西桥头）：那里比李满仓更靠近镜头，会抢主角位置。
+    this.EXTRA_WALKERS = [
+      { x: -10 },   // 桥中段
+      { x: 5 },     // 桥中段
+      { x: 42 },    // 东桥头
+    ];
+    this.CLOSE_PAIR_SHIFT = 2;  // 李满仓与 .001 原本相距 5 米，.001 右移 2 米
+    this.DECK_URL = './bridge-deck.json';  // 桥面真实高度轨迹（从 GLB 桥板解码）
+    this._deck = null;          // {samples} 桥面采样点，用于按 x 插值高度
+    this._extraAnchors = [];    // 新建的空锚点，dispose 时移除
     this._mixers = [];          // {mixer, agent} 每个动画人物一个
     this._lastAnimAt = 0;
 
@@ -76,6 +99,7 @@ export class AgentInteract {
     this._frame = 0;
     let needMore = this._updateMotions();
     if (this._updateMixers()) needMore = true;
+    if (this._updatePatrol()) needMore = true;
     if (this.activeAgent && this.card) {
       this._updateCardPosition();
       needMore = true;
@@ -122,7 +146,10 @@ export class AgentInteract {
     const sway = Math.sin(this._idleT * this.SWAY_SPEED) * this.SWAY_AMP * this._swayWeight;
     for (const a of this.agents) {
       const obj = a.object3d;
-      obj.position.y = a.baseY + breath;
+      // 挂了骨骼动画的人：Y 由 _updatePatrol 按桥面轨迹每帧控制（贴地行走）。
+      // 若这里再写 baseY+breath 会和它抢同一个 Y，产生上下抖动——必须跳过。
+      // 呼吸交给骨骼动画本身，静态 mesh 才用代码模拟呼吸。
+      if (!a.animated) obj.position.y = a.baseY + breath;
       obj.rotation.z = a.baseRoll + sway;
     }
     // 泸定场景本身一直在渲染河水；仅在场景静止时手动刷新
@@ -192,7 +219,7 @@ export class AgentInteract {
   }
 
   // ---------- 骨骼动画：给李满仓挂上 Tripo 导出的 walk ----------
-  async _attachWalkAnimation(agent) {
+  async _attachWalkAnimation(agent, staggerIndex = 0) {
     if (!this.ANIM_ENABLED) return;
     try {
       const url = new URL(this.ANIM_URL, import.meta.url);
@@ -201,13 +228,11 @@ export class AgentInteract {
       const clip = gltf.animations.find(a => a.name === 'walk') || gltf.animations[0];
       if (!clip) { console.warn('[agent] 动画 GLB 里没有动画片段，跳过'); return; }
 
-      // 原静态人物本地高度：用包围盒 y / 世界缩放，得到未缩放高度
       const orig = agent.object3d;
-      const box = new THREE.Box3().setFromObject(orig);
-      const size = box.getSize(new THREE.Vector3());
-      const ws = new THREE.Vector3();
-      orig.getWorldScale(ws);
-      const origLocalH = ws.y > 0 ? size.y / ws.y : this.ANIM_HEIGHT;
+      // 统一高度：所有人（含原4红军、新增路人）都用 ANIM_HEIGHT，不读各自原始缩放。
+      // 原4红军缩放 0.62~0.68 不一致，若沿用会导致同排人物大小混乱。
+      // 近大远小完全由透视相机按距离自然产生。
+      const origLocalH = this.ANIM_HEIGHT;
 
       // 幂等：切站回来若已有动画子节点，先移除旧的再挂（场景若被复用）
       if (agent.animModel && agent.animModel.parent === orig) {
@@ -220,12 +245,17 @@ export class AgentInteract {
       // Raycaster 不检查 visible，隐藏后仍能点中；子节点动画模型也能命中。
       orig.traverse(o => { if (o.isMesh) o.visible = false; });
 
-      // 模型本地高 1.0 → 缩放到原人物高度；脚底对齐原节点原点
+      // 模型本地高 1.0 → 统一世界高度 1.7；脚底对齐原节点原点。
+      // 关键：原4红军节点自带 scale 0.62~0.68，模型作为子节点会继承该缩放，
+      // 必须除以父节点世界缩放来抵消，否则同样设 1.7 实际只有 ~1.1 米。
       const localBox = new THREE.Box3().setFromObject(model);
       const modelH = localBox.max.y - localBox.min.y || 1;
-      const s = origLocalH / modelH;
+      const worldScale = new THREE.Vector3();
+      orig.getWorldScale(worldScale);
+      const parentS = worldScale.y > 0.01 ? worldScale.y : 1;
+      const s = (origLocalH / modelH) / parentS;  // 抵消父级缩放 → 世界高度统一
       model.scale.setScalar(s);
-      model.position.y = -localBox.min.y * s;   // 脚底落在 y=0
+      model.position.y = -localBox.min.y * s;   // 脚底落在 y=0（局部）
       model.rotation.y = this.ANIM_FACE_OFFSET;
       // 作为子节点挂上：继承父节点转身、呼吸、位移
       orig.add(model);
@@ -234,17 +264,75 @@ export class AgentInteract {
       const action = mixer.clipAction(clip);
       action.setLoop(THREE.LoopRepeat, Infinity);
       action.play();
+      // 错峰：让八人的行走循环起点不同，看起来不像复制粘贴
+      action.time = (staggerIndex * this.ANIM_STAGGER) % clip.duration;
       this._mixers.push({ mixer, agent, action });
       agent.animated = true;
       agent.animModel = model;
+      // 踱步：记住出生点 X（节点无父级变换，局部=世界），各自独立相位。
+      // 李满仓行程短（来回6米）留在画面中心当主角，其余来回10米。
+      agent.homeX = orig.position.x;
+      agent.patrolRange = agent.cfg ? this.PATROL_RANGE_HERO : this.PATROL_RANGE;
+      agent.patrolPhase = staggerIndex * this.PATROL_PHASE_STEP;
       this._lastAnimAt = 0;
-      console.log('[agent] 骨骼动画已挂上：clip=' + clip.name +
-        '，原高=' + origLocalH.toFixed(2) + '，模型高=' + modelH.toFixed(2) +
-        '，缩放=' + s.toFixed(2));
+      console.log('[agent] 骨骼动画已挂上：' + (agent.cfg ? agent.cfg.name : agent.nodeName) +
+        ' clip=' + clip.name + '，缩放=' + s.toFixed(2) + '，错峰=' + action.time.toFixed(2) + 's');
     } catch (e) {
       // 加载失败不影响静态版本演示
       console.warn('[agent] 骨骼动画加载失败，沿用静态人物：', e && e.message);
     }
+  }
+
+  // ---------- 桥面轨迹 ----------
+  // 从 bridge-deck.json 加载真实桥面高度曲线（GLB 桥板解码所得）。
+  // 失败时返回 null，前端退化为「Y 保持原值」，不会崩。
+  async _loadBridgeDeck() {
+    if (this._deck) return this._deck;
+    try {
+      const res = await fetch(new URL(this.DECK_URL, import.meta.url));
+      const data = await res.json();
+      if (data && Array.isArray(data.samples) && data.samples.length) {
+        this._deck = data.samples;
+        console.log('[agent] 桥面轨迹已载入：' + data.samples.length + ' 个采样点，' +
+          'x∈[' + data.meta.xRange[0].toFixed(1) + ',' + data.meta.xRange[1].toFixed(1) + ']');
+      }
+    } catch (e) {
+      console.warn('[agent] 桥面轨迹加载失败，人物高度沿用静态值：', e && e.message);
+    }
+    return this._deck;
+  }
+
+  // 按世界 x 查桥面横向中心 z（线性插值）
+  _deckZCenterAt(x) {
+    const s = this._deck;
+    if (!s || !s.length) return null;
+    if (x <= s[0].x) return s[0].zCenter;
+    if (x >= s[s.length - 1].x) return s[s.length - 1].zCenter;
+    let lo = 0, hi = s.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (s[mid].x <= x) lo = mid; else hi = mid;
+    }
+    const a = s[lo], b = s[hi];
+    const t = (x - a.x) / (b.x - a.x || 1);
+    return a.zCenter + (b.zCenter - a.zCenter) * t;
+  }
+
+  // 按世界 x 查桥面顶面高度 y（线性插值）；超出桥两端则钳到端点
+  _deckYAt(x) {
+    const s = this._deck;
+    if (!s || !s.length) return null;
+    if (x <= s[0].x) return s[0].y;
+    if (x >= s[s.length - 1].x) return s[s.length - 1].y;
+    // 采样点按 x 排序且均匀（0.5m），二分查找
+    let lo = 0, hi = s.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (s[mid].x <= x) lo = mid; else hi = mid;
+    }
+    const a = s[lo], b = s[hi];
+    const t = (x - a.x) / (b.x - a.x || 1);
+    return a.y + (b.y - a.y) * t;
   }
 
   // ---------- 加载 ----------
@@ -257,6 +345,8 @@ export class AgentInteract {
     }
     const station = this.config.stations[stationId];
     if (!station) return;
+    // 泸定站才需要桥面轨迹：预加载真实高度曲线，供新增人物定位和每帧贴地
+    await this._loadBridgeDeck();
     const scene = this.view.scene;
 
     const peopleNodes = [];
@@ -282,11 +372,81 @@ export class AgentInteract {
         });
         console.log('[agent] 人物 ' + cfg.name + ' 初始朝向 y=' + object3d.rotation.y.toFixed(3) +
           '，高度 y=' + object3d.position.y.toFixed(3));
-        // 只给指定人物挂骨骼动画，异步进行，失败不影响静态版本
-        if (cfg.targetNode === this.ANIM_TARGET) this._attachWalkAnimation(this.agents[this.agents.length - 1]);
       }
     }
-    console.log('[agent] 成功匹配到的人物数量：', this.agents.length);
+    console.log('[agent] 可对话人物数量：', this.agents.length);
+
+    // 红军都挂骨骼动画：李满仓用可对话 agent，其余用轻量壳（只走路，不点击）
+    // 不用精确节点名匹配——GLTFLoader 对空格/点的转义不确定，用前缀模糊匹配更稳
+    const namePrefix = this.ANIM_TARGETS[0];
+    const walkNodes = [];
+    scene.traverse(obj => {
+      if (obj.name && obj.name.startsWith(namePrefix) && !walkNodes.includes(obj)) walkNodes.push(obj);
+    });
+    console.log('[agent] 找到红军节点 ' + walkNodes.length + ' 个：' +
+      walkNodes.map(n => n.name).join(' | '));
+
+    // 统一朝向：桥对面两人（002/003）原生旋转约 180°（四元数 |w|≈0），
+    // 改成与李满仓一致，所有人都朝同一面。
+    const reference = walkNodes.find(n => n.name === this.ANIM_TARGETS[0]) || walkNodes[0];
+    if (reference) {
+      for (const node of walkNodes) {
+        if (node === reference) continue;
+        const q = node.quaternion;
+        if (Math.abs(q.w) < 0.3) {   // 接近 180° 旋转
+          node.quaternion.copy(reference.quaternion);
+          console.log('[agent] 统一朝向：' + node.name + ' 已对齐 ' + reference.name);
+        }
+      }
+    }
+
+    // 把最近的一对（李满仓 x=-32 与 .001 x=-27）拉开 2 米：.001 右移到 -25。
+    // 场景可能被缓存复用，用 userData 标记防重复位移。
+    const closeNode = walkNodes.find(n => n.name === 'People_supplied_marcher-male001');
+    if (closeNode && !closeNode.userData.agentShifted) {
+      closeNode.position.x += this.CLOSE_PAIR_SHIFT;
+      closeNode.userData.agentShifted = true;
+      console.log('[agent] .001 右移 ' + this.CLOSE_PAIR_SHIFT + ' 米 → x=' + closeNode.position.x.toFixed(1));
+    }
+
+    // 新增 4 名路人：场景里没有多余红军节点，用空 Group 当锚点摆到桥面空档，
+    // 再挂同一套骨骼动画。幂等：已存在则复用，不重复创建。
+    this.EXTRA_WALKERS.forEach((spec, i) => {
+      const name = 'AgentExtraWalker' + i;
+      let anchor = null;
+      scene.traverse(obj => { if (obj.name === name) anchor = obj; });
+      if (!anchor) {
+        const deckY = this._deckYAt(spec.x);
+        const zCenter = this._deckZCenterAt(spec.x);
+        const y = deckY != null ? deckY : 8.0;  // 桥面真实高度；加载失败才用兜底
+        anchor = new THREE.Group();
+        anchor.name = name;
+        anchor.position.set(spec.x, y, zCenter != null ? zCenter : -0.85);
+        if (reference) anchor.quaternion.copy(reference.quaternion);
+        scene.add(anchor);
+        console.log('[agent] 新增路人 ' + name + ' 落位 x=' + spec.x + ' y=' + y.toFixed(2) +
+          ' z=' + anchor.position.z.toFixed(2));
+      }
+      this._extraAnchors.push(anchor);
+      walkNodes.push(anchor);
+    });
+
+    // 按世界 X 排序后再分配相位/错峰，保证数值模拟验证过的防穿模布局
+    walkNodes.sort((a, b) => a.position.x - b.position.x);
+    console.log('[agent] 走路人数 ' + walkNodes.length + '，X 顺序：' +
+      walkNodes.map(n => n.name + '(' + n.position.x.toFixed(1) + ')').join(' | '));
+
+    walkNodes.forEach((object3d, walkIndex) => {
+      // 复用已匹配的可对话 agent，否则造一个轻量壳
+      let agent = this.agents.find(a => a.object3d === object3d);
+      if (!agent) {
+        agent = {
+          cfg: null, object3d, nodeName: object3d.name, localHeadY: null,
+          baseYaw: object3d.rotation.y, baseY: object3d.position.y, baseRoll: object3d.rotation.z,
+        };
+      }
+      this._attachWalkAnimation(agent, walkIndex);
+    });
 
     if (this.agents.length) {
       const stage = this.view.stage;
@@ -308,6 +468,11 @@ export class AgentInteract {
     this._hideCard();
     for (const item of this._mixers) item.mixer.stopAllAction();
     this._mixers = [];
+    // 移除新增的空锚点（连同挂在其下的动画模型），否则切站后别的场景也会看到
+    for (const anchor of this._extraAnchors) {
+      if (anchor.parent) anchor.parent.remove(anchor);
+    }
+    this._extraAnchors = [];
     this._lastAnimAt = 0;
     this.agents = [];
     this.activeAgent = null;
@@ -350,14 +515,38 @@ export class AgentInteract {
     }
   }
 
+  // 沿桥来回踱步：正弦波驱动 X 位移。只在走路状态下移动，
+  // 点开卡片后 _setWalking(false) 会冻结位置，避免边转身边平移。
+  _updatePatrol() {
+    if (!this.PATROL_ENABLED || !this._mixers.length) return false;
+    if (this.stationId && this.view.id !== this.stationId) return false;
+    const now = performance.now();
+    if (!this._patrolAt) this._patrolAt = now;
+    const dt = Math.min(0.1, (now - this._patrolAt) / 1000);
+    this._patrolAt = now;
+    this._patrolT = (this._patrolT || 0) + dt;
+    for (const item of this._mixers) {
+      const a = item.agent;
+      if (a.homeX == null || a.walking === false) continue;
+      const range = a.patrolRange != null ? a.patrolRange : this.PATROL_RANGE;
+      const newX = a.homeX + Math.sin(this._patrolT * this.PATROL_SPEED + a.patrolPhase) * range;
+      a.object3d.position.x = newX;
+      // 贴着真实桥面走：Y 随 x 变化，人物自然爬坡下坡，不再悬空/陷入桥板
+      const deckY = this._deckYAt(newX);
+      if (deckY != null) a.object3d.position.y = deckY;
+    }
+    return true;
+  }
+
   // 走路动画平滑停下/恢复：点击后站定再转身，避免边走边转"画圆飘"
   _setWalking(agent, walking) {
     if (!agent) return;
     const item = this._mixers.find(m => m.agent === agent);
     if (!item) { console.log('[agent] 走路切换跳过：找不到 mixer', agent.cfg.name); return; }
     const { action } = item;
-    console.log('[agent] 走路切换：' + agent.cfg.name + ' walking=' + walking +
-      ' 当前权重=' + action.getEffectiveWeight().toFixed(3));
+    agent.walking = walking;   // 同步给踱步：停下时冻结 X 位移
+    console.log('[agent] 走路切换：' + (agent.cfg ? agent.cfg.name : agent.nodeName) +
+      ' walking=' + walking + ' 当前权重=' + action.getEffectiveWeight().toFixed(3));
     if (walking) {
       // reset 清掉上次 fadeOut 的插值；显式设权重 1 + fadeIn 保证能恢复
       action.reset().setLoop(THREE.LoopRepeat, Infinity).setEffectiveWeight(1).fadeIn(0.25).play();
