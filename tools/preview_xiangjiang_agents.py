@@ -10,9 +10,12 @@ bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 
 files = [
-    ("people-rest", "output/xiangjiang-agent-previews/people-rest.glb"),
-    ("nurse-rest", "output/xiangjiang-agent-previews/nurse-rest.glb"),
-    ("boatman", "assets/models/field-supplied/farmer-greeting.glb"),
+    ("boy", "assets/agents/小男孩.glb"),
+    ("seated-wounded", "assets/agents/坐立伤员.glb"),
+    ("commander", "assets/agents/指挥员.glb"),
+    ("resting-marcher", "assets/models/field-supplied/resting-marcher.glb"),
+    ("chinese-soldier", "assets/models/field-supplied/chinese-soldier.glb"),
+    ("soldier", "assets/models/field-supplied/soldier.glb"),
 ]
 for index, (name, rel) in enumerate(files):
     bpy.ops.object.select_all(action="SELECT")

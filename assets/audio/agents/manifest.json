@@ -219,5 +219,652 @@
       }
     ],
     "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-civilian-1::greeting": {
+    "text": "后生，你也是来看这条江的？我们这地方有句话，三年不饮湘江水，十年不食湘江鱼。",
+    "src": "assets/audio/agents/xiangjiang-civilian-1__greeting.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 4.068,
+        "text": "后生，你也是来看这条江的？"
+      },
+      {
+        "offset": 4.118,
+        "duration": 6.706,
+        "text": "我们这地方有句话，三年不饮湘江水，十年不食湘江鱼。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-civilian-1::jiangshui": {
+    "text": "老辈人传下来的话。那几天江面上漂的都是人，水都变了颜色。不是恨水，是心里过不去。",
+    "src": "assets/audio/agents/xiangjiang-civilian-1__jiangshui.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 2.274,
+        "text": "老辈人传下来的话。"
+      },
+      {
+        "offset": 2.324,
+        "duration": 5.132,
+        "text": "那几天江面上漂的都是人，水都变了颜色。"
+      },
+      {
+        "offset": 7.456,
+        "duration": 3.647,
+        "text": "不是恨水，是心里过不去。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-civilian-1::why-word": {
+    "text": "死的人太多了，有当兵的，也有我们村里被抓去挑担的。水还在流，可谁也不愿再提。",
+    "src": "assets/audio/agents/xiangjiang-civilian-1__why-word.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 5.729,
+        "text": "死的人太多了，有当兵的，也有我们村里被抓去挑担的。"
+      },
+      {
+        "offset": 5.779,
+        "duration": 4.118,
+        "text": "水还在流，可谁也不愿再提。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-civilian-1::help-army": {
+    "text": "门板、木板、船，家里能拆的都拆了。抬伤员、烧水，能做的就这些。",
+    "src": "assets/audio/agents/xiangjiang-civilian-1__help-army.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 5.024,
+        "text": "门板、木板、船，家里能拆的都拆了。"
+      },
+      {
+        "offset": 5.074,
+        "duration": 4.765,
+        "text": "抬伤员、烧水，能做的就这些。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-civilian-1::pontoon-build": {
+    "text": "船排成一排，门板铺上去，绳子拴住。夜里摸着黑干，天亮桥就成了。",
+    "src": "assets/audio/agents/xiangjiang-civilian-1__pontoon-build.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 4.774,
+        "text": "船排成一排，门板铺上去，绳子拴住。"
+      },
+      {
+        "offset": 4.824,
+        "duration": 4.147,
+        "text": "夜里摸着黑干，天亮桥就成了。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-civilian-1::impressed": {
+    "text": "有个小战士，年纪比我家娃还小，扛门板扛得肩膀都红了，一声不吭。",
+    "src": "assets/audio/agents/xiangjiang-civilian-1__impressed.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 7.818,
+        "text": "有个小战士，年纪比我家娃还小，扛门板扛得肩膀都红了，一声不吭。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-civilian-1::remember": {
+    "text": "记住他们也是人，有爹娘，有名字。别只记一个数字。",
+    "src": "assets/audio/agents/xiangjiang-civilian-1__remember.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 4.303,
+        "text": "记住他们也是人，有爹娘，有名字。"
+      },
+      {
+        "offset": 4.353,
+        "duration": 2.368,
+        "text": "别只记一个数字。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-civilian-1::today": {
+    "text": "天天看着这条江，咋会忘。只是现在日子好了，就更该记得。",
+    "src": "assets/audio/agents/xiangjiang-civilian-1__today.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 3.553,
+        "text": "天天看着这条江，咋会忘。"
+      },
+      {
+        "offset": 3.603,
+        "duration": 4.015,
+        "text": "只是现在日子好了，就更该记得。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-medic-1::greeting": {
+    "text": "同志，轻一点走，这边都是伤员。我是卫生员方玉英。",
+    "src": "assets/audio/agents/xiangjiang-medic-1__greeting.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 3.674,
+        "text": "同志，轻一点走，这边都是伤员。"
+      },
+      {
+        "offset": 3.724,
+        "duration": 2.237,
+        "text": "我是卫生员方玉英。"
+      }
+    ],
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  "xiangjiang-medic-1::aid": {
+    "text": "止血、包扎、喂水，能处理的先处理，再把重的抬上担架送过江。药不多了，得省着用。",
+    "src": "assets/audio/agents/xiangjiang-medic-1__aid.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 6.858,
+        "text": "止血、包扎、喂水，能处理的先处理，再把重的抬上担架送过江。"
+      },
+      {
+        "offset": 6.908,
+        "duration": 2.566,
+        "text": "药不多了，得省着用。"
+      }
+    ],
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  "xiangjiang-medic-1::how-many": {
+    "text": "一个接一个。担架不够，门板也拿来抬人。",
+    "src": "assets/audio/agents/xiangjiang-medic-1__how-many.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.634,
+        "text": "一个接一个。"
+      },
+      {
+        "offset": 1.684,
+        "duration": 3.118,
+        "text": "担架不够，门板也拿来抬人。"
+      }
+    ],
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  "xiangjiang-medic-1::young-soldier": {
+    "text": "他比我还小两岁，胸口中了弹，手里攥着一封信，说一定要送到。我把信收好了。",
+    "src": "assets/audio/agents/xiangjiang-medic-1__young-soldier.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 6.582,
+        "text": "他比我还小两岁，胸口中了弹，手里攥着一封信，说一定要送到。"
+      },
+      {
+        "offset": 6.632,
+        "duration": 1.829,
+        "text": "我把信收好了。"
+      }
+    ],
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  "xiangjiang-medic-1::feel": {
+    "text": "难受。可手不能抖，我一抖，他就没指望了。",
+    "src": "assets/audio/agents/xiangjiang-medic-1__feel.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.266,
+        "text": "难受。"
+      },
+      {
+        "offset": 1.316,
+        "duration": 3.868,
+        "text": "可手不能抖，我一抖，他就没指望了。"
+      }
+    ],
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  "xiangjiang-medic-1::local-help": {
+    "text": "他们送水、烧热水、腾屋子，还帮着抬担架。有了他们，我们才敢把伤员放下来歇一会儿。",
+    "src": "assets/audio/agents/xiangjiang-medic-1__local-help.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 4.832,
+        "text": "他们送水、烧热水、腾屋子，还帮着抬担架。"
+      },
+      {
+        "offset": 4.882,
+        "duration": 4.25,
+        "text": "有了他们，我们才敢把伤员放下来歇一会儿。"
+      }
+    ],
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  "xiangjiang-medic-1::message": {
+    "text": "谢谢。等仗打完，我一定回来看看这条江。",
+    "src": "assets/audio/agents/xiangjiang-medic-1__message.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.226,
+        "text": "谢谢。"
+      },
+      {
+        "offset": 1.276,
+        "duration": 3.697,
+        "text": "等仗打完，我一定回来看看这条江。"
+      }
+    ],
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  "xiangjiang-commander-1::greeting": {
+    "text": "同志，让一让，部队要过桥。动作快，桥要稳住。",
+    "src": "assets/audio/agents/xiangjiang-commander-1__greeting.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 3.597,
+        "text": "同志，让一让，部队要过桥。"
+      },
+      {
+        "offset": 3.647,
+        "duration": 3.206,
+        "text": "动作快，桥要稳住。"
+      }
+    ],
+    "voice": "zh-CN-YunjianNeural"
+  },
+  "xiangjiang-commander-1::cross-fast": {
+    "text": "追兵离得不远。我们晚一步，就会被压在江边。抢渡就是抢时间，桥不能断。",
+    "src": "assets/audio/agents/xiangjiang-commander-1__cross-fast.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 2.112,
+        "text": "追兵离得不远。"
+      },
+      {
+        "offset": 2.162,
+        "duration": 3.662,
+        "text": "我们晚一步，就会被压在江边。"
+      },
+      {
+        "offset": 5.824,
+        "duration": 3.956,
+        "text": "抢渡就是抢时间，桥不能断。"
+      }
+    ],
+    "voice": "zh-CN-YunjianNeural"
+  },
+  "xiangjiang-commander-1::wounded-first": {
+    "text": "先抬过江。一个都不能丢。能走的自己走，走不了的用门板抬。",
+    "src": "assets/audio/agents/xiangjiang-commander-1__wounded-first.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.803,
+        "text": "先抬过江。"
+      },
+      {
+        "offset": 1.853,
+        "duration": 2.074,
+        "text": "一个都不能丢。"
+      },
+      {
+        "offset": 3.926,
+        "duration": 4.912,
+        "text": "能走的自己走，走不了的用门板抬。"
+      }
+    ],
+    "voice": "zh-CN-YunjianNeural"
+  },
+  "xiangjiang-commander-1::bridge-order": {
+    "text": "船锚死，板铺平，绳子拉紧。工兵在桥上盯着，坏了立刻补。",
+    "src": "assets/audio/agents/xiangjiang-commander-1__bridge-order.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 3.876,
+        "text": "船锚死，板铺平，绳子拉紧。"
+      },
+      {
+        "offset": 3.926,
+        "duration": 4.191,
+        "text": "工兵在桥上盯着，坏了立刻补。"
+      }
+    ],
+    "voice": "zh-CN-YunjianNeural"
+  },
+  "xiangjiang-commander-1::if-broken": {
+    "text": "上游还有船。沉了就再搭，人不能停。",
+    "src": "assets/audio/agents/xiangjiang-commander-1__if-broken.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.876,
+        "text": "上游还有船。"
+      },
+      {
+        "offset": 1.926,
+        "duration": 3.618,
+        "text": "沉了就再搭，人不能停。"
+      }
+    ],
+    "voice": "zh-CN-YunjianNeural"
+  },
+  "xiangjiang-commander-1::after-cross": {
+    "text": "过了江也不是尽头。队伍还要往前走。记住今天的桥，是拿命换来的。",
+    "src": "assets/audio/agents/xiangjiang-commander-1__after-cross.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 2.376,
+        "text": "过了江也不是尽头。"
+      },
+      {
+        "offset": 2.426,
+        "duration": 2.147,
+        "text": "队伍还要往前走。"
+      },
+      {
+        "offset": 4.574,
+        "duration": 4.044,
+        "text": "记住今天的桥，是拿命换来的。"
+      }
+    ],
+    "voice": "zh-CN-YunjianNeural"
+  },
+  "xiangjiang-commander-1::remember-who": {
+    "text": "那些没过江的同志。他们把路让给了我们。",
+    "src": "assets/audio/agents/xiangjiang-commander-1__remember-who.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 2.524,
+        "text": "那些没过江的同志。"
+      },
+      {
+        "offset": 2.574,
+        "duration": 2.941,
+        "text": "他们把路让给了我们。"
+      }
+    ],
+    "voice": "zh-CN-YunjianNeural"
+  },
+  "xiangjiang-boatman-1::greeting": {
+    "text": "后生，小心脚下。这条江，我撑了四十年的船。",
+    "src": "assets/audio/agents/xiangjiang-boatman-1__greeting.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 2.535,
+        "text": "后生，小心脚下。"
+      },
+      {
+        "offset": 2.585,
+        "duration": 3.551,
+        "text": "这条江，我撑了四十年的船。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-boatman-1::bridge-build": {
+    "text": "船一只只排好，门板横着铺上去，绳子拴死。夜里看不见，就靠手摸着拴。",
+    "src": "assets/audio/agents/xiangjiang-boatman-1__bridge-build.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 5.135,
+        "text": "船一只只排好，门板横着铺上去，绳子拴死。"
+      },
+      {
+        "offset": 5.185,
+        "duration": 3.594,
+        "text": "夜里看不见，就靠手摸着拴。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-boatman-1::boats-count": {
+    "text": "数不清了。上下游的船都调来了，渔船、货船，连自家吃饭的船也撑出来了。",
+    "src": "assets/audio/agents/xiangjiang-boatman-1__boats-count.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.797,
+        "text": "数不清了。"
+      },
+      {
+        "offset": 1.847,
+        "duration": 7.656,
+        "text": "上下游的船都调来了，渔船、货船，连自家吃饭的船也撑出来了。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-boatman-1::crossing-night": {
+    "text": "人一队接一队上桥，脚步声压过水声。马灯照着，谁也不说话，就怕耽误工夫。",
+    "src": "assets/audio/agents/xiangjiang-boatman-1__crossing-night.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 4.51,
+        "text": "人一队接一队上桥，脚步声压过水声。"
+      },
+      {
+        "offset": 4.56,
+        "duration": 4.659,
+        "text": "马灯照着，谁也不说话，就怕耽误工夫。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-boatman-1::slow-one": {
+    "text": "有。伤员用门板抬，走不动的扶着上船。有个小战士睡着了，我叫了两声才醒。",
+    "src": "assets/audio/agents/xiangjiang-boatman-1__slow-one.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.257,
+        "text": "有。"
+      },
+      {
+        "offset": 1.307,
+        "duration": 4.176,
+        "text": "伤员用门板抬，走不动的扶着上船。"
+      },
+      {
+        "offset": 5.483,
+        "duration": 3.977,
+        "text": "有个小战士睡着了，我叫了两声才醒。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-boatman-1::river-memory": {
+    "text": "记得。水急，冬天也冷得刺骨。这些年我天天撑船，可那几天的江水，颜色不一样。",
+    "src": "assets/audio/agents/xiangjiang-boatman-1__river-memory.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.257,
+        "text": "记得。"
+      },
+      {
+        "offset": 1.307,
+        "duration": 3.196,
+        "text": "水急，冬天也冷得刺骨。"
+      },
+      {
+        "offset": 4.503,
+        "duration": 6.051,
+        "text": "这些年我天天撑船，可那几天的江水，颜色不一样。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-boatman-1::word": {
+    "text": "听过。不是恨水，是心里过不去。江还在流，人却回不来了。",
+    "src": "assets/audio/agents/xiangjiang-boatman-1__word.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.427,
+        "text": "听过。"
+      },
+      {
+        "offset": 1.477,
+        "duration": 3.182,
+        "text": "不是恨水，是心里过不去。"
+      },
+      {
+        "offset": 4.659,
+        "duration": 3.707,
+        "text": "江还在流，人却回不来了。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-soldier-1::greeting": {
+    "text": "同志，踩稳了，一步跟一步，桥在晃。",
+    "src": "assets/audio/agents/xiangjiang-soldier-1__greeting.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 4.739,
+        "text": "同志，踩稳了，一步跟一步，桥在晃。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-soldier-1::bridge-duty": {
+    "text": "盯着桥面，板松了就喊人补，谁脚下滑了就扶一把。桥不能断，人不能停。",
+    "src": "assets/audio/agents/xiangjiang-soldier-1__bridge-duty.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 5.424,
+        "text": "盯着桥面，板松了就喊人补，谁脚下滑了就扶一把。"
+      },
+      {
+        "offset": 5.474,
+        "duration": 3.316,
+        "text": "桥不能断，人不能停。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-soldier-1::shaking": {
+    "text": "晃。浪一推，船就动。我们把绳子拉紧，人踩着板慢慢走，别急。",
+    "src": "assets/audio/agents/xiangjiang-soldier-1__shaking.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.318,
+        "text": "晃。"
+      },
+      {
+        "offset": 1.368,
+        "duration": 2.382,
+        "text": "浪一推，船就动。"
+      },
+      {
+        "offset": 3.75,
+        "duration": 4.289,
+        "text": "我们把绳子拉紧，人踩着板慢慢走，别急。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-soldier-1::help-wounded": {
+    "text": "走不动的用门板抬，四个人抬一块板，稳稳当当地过去。谁也不肯把他们留下。",
+    "src": "assets/audio/agents/xiangjiang-soldier-1__help-wounded.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 5.095,
+        "text": "走不动的用门板抬，四个人抬一块板，稳稳当当地过去。"
+      },
+      {
+        "offset": 5.145,
+        "duration": 2.342,
+        "text": "谁也不肯把他们留下。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-soldier-1::young-one": {
+    "text": "看着比我还小。他一直说“别管我”，可我们哪能不管。抬过江的时候，他还在喊“快走”。",
+    "src": "assets/audio/agents/xiangjiang-soldier-1__young-one.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.818,
+        "text": "看着比我还小。"
+      },
+      {
+        "offset": 1.868,
+        "duration": 3.895,
+        "text": "他一直说“别管我”，可我们哪能不管。"
+      },
+      {
+        "offset": 5.763,
+        "duration": 3.763,
+        "text": "抬过江的时候，他还在喊“快走”。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-soldier-1::cross-feel": {
+    "text": "就想赶紧过去，别让桥出问题。战友在后面，追兵也在后面，我没有时间想别的。",
+    "src": "assets/audio/agents/xiangjiang-soldier-1__cross-feel.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 3.279,
+        "text": "就想赶紧过去，别让桥出问题。"
+      },
+      {
+        "offset": 3.329,
+        "duration": 4.895,
+        "text": "战友在后面，追兵也在后面，我没有时间想别的。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
+  },
+  "xiangjiang-soldier-1::after": {
+    "text": "过了江也不敢歇。可回头看那条桥，才觉得在一起的人，真不容易。",
+    "src": "assets/audio/agents/xiangjiang-soldier-1__after.mp3",
+    "boundaries": [
+      {
+        "offset": 0.1,
+        "duration": 1.792,
+        "text": "过了江也不敢歇。"
+      },
+      {
+        "offset": 1.842,
+        "duration": 5.658,
+        "text": "可回头看那条桥，才觉得在一起的人，真不容易。"
+      }
+    ],
+    "voice": "zh-CN-YunxiNeural"
   }
 }

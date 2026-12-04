@@ -4,8 +4,8 @@ import {brandStage} from './brand-stage.js?v=museum-final-20261127';
 import './map-welcome.js?v=terrain-entry-20261127';
 import { TerrainView } from './terrain-view.js?v=caption-flight-guard-20261129';
 import { chapters, places } from './places.js?v=scene-fixes-20261128';
-import { HistoryView, historyScenes, detailViews } from './history-view.js?v=xiangjiang-agents-5';
-import { tableaux } from './scene-studies.js?v=luding-studio-1';
+import { HistoryView, historyScenes, detailViews } from './history-view.js?v=commander-face-1';
+import { tableaux } from './scene-studies.js?v=xiangjiang-story-1';
 
 
 const $ = (id) => document.getElementById(id);
@@ -567,7 +567,7 @@ $('fieldShot').addEventListener('change',()=>{
     $('modelCaption').textContent=note;
   }else if(kind==='ferry'){
     $('modelName').textContent='界首渡口 · 搭浮桥';
-    $('modelCaption').textContent='灰盒构图：百姓扛门板、船工固定船只、卫生员照看伤员、指挥员维持渡口秩序。人物与动作属艺术推演，正式模型将逐人替换。';
+    $('modelCaption').textContent='1934年11月末的界首渡口：百姓扛门板、船工固定船只、卫生员照看伤员、指挥员催促队伍过江。桂北百姓后来常说“三年不饮湘江水，十年不食湘江鱼”，用最沉痛的方式记住这场惨胜。人物与动作为艺术推演。';
   }else if(kind==='resident'){
     $('modelName').textContent=active.name+' · 场景人物';
     $('modelCaption').textContent='人物为场景演绎。拖动视角，可近看衣着、双手和身边的物件。';

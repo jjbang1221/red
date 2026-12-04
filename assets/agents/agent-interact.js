@@ -177,7 +177,10 @@ export class AgentInteract {
       const local = new THREE.Vector3(dx, 0, dz).applyQuaternion(inv);
       target = Math.atan2(this.FACE_FRONT * local.x, this.FACE_FRONT * local.z);
     }
-    target += this.FACE_OFFSET;
+    // 不同模型的正面不一样：泸定红军是 +X，湘江人物可在 agents.json 单独校准 faceOffset。
+    const faceOffset = agent.cfg && Number.isFinite(agent.cfg.faceOffset)
+      ? agent.cfg.faceOffset : this.FACE_OFFSET;
+    target += faceOffset;
     console.log('[agent] 转身诊断：人物世界坐标=(' + world.x.toFixed(2) + ',' + world.z.toFixed(2) +
       ') 相机=(' + cam.x.toFixed(2) + ',' + cam.z.toFixed(2) +
       ') 方向角=' + Math.atan2(dz, dx).toFixed(3) +
@@ -347,13 +350,14 @@ export class AgentInteract {
     this.dispose();
     this.stationId = stationId;
     if (!this.config) {
-      const res = await fetch(new URL('./agents.json', import.meta.url));
+      const res = await fetch(new URL('./agents.json?v=boat-pos-1', import.meta.url));
       this.config = await res.json();
     }
     const station = this.config.stations[stationId];
     if (!station) return;
     // 泸定站才需要桥面轨迹：预加载真实高度曲线，供新增人物定位和每帧贴地
-    await this._loadBridgeDeck();
+    // 湘江等站没有桥面 JSON，也不该生成泸定的“新增路人”锚点。
+    if (stationId === 'luding') await this._loadBridgeDeck();
     const scene = this.view.scene;
 
     const peopleNodes = [];
@@ -383,6 +387,9 @@ export class AgentInteract {
     }
     console.log('[agent] 可对话人物数量：', this.agents.length);
 
+    // 以下整段是泸定桥专属的“沿桥踱步 + 补路人”，其他站点不能执行，
+    // 否则会在湘江渡口凭空多出 3 个悬空红军锚点（跨场景残留的老坑）。
+    if (stationId === 'luding') {
     // 红军都挂骨骼动画：李满仓用可对话 agent，其余用轻量壳（只走路，不点击）
     // 不用精确节点名匹配——GLTFLoader 对空格/点的转义不确定，用前缀模糊匹配更稳
     const namePrefix = this.ANIM_TARGETS[0];
@@ -454,6 +461,7 @@ export class AgentInteract {
       }
       this._attachWalkAnimation(agent, walkIndex);
     });
+    } // end of 泸定专属段落
 
     if (this.agents.length) {
       const stage = this.view.stage;
@@ -579,7 +587,8 @@ export class AgentInteract {
   _setWalking(agent, walking) {
     if (!agent) return;
     const item = this._mixers.find(m => m.agent === agent);
-    if (!item) { console.log('[agent] 走路切换跳过：找不到 mixer', agent.cfg.name); return; }
+    // 湘江等站点的人物动画由场景自己驱动，没有这里的走路 mixer，静默跳过。
+    if (!item) return;
     const { action } = item;
     agent.walking = walking;   // 同步给踱步：停下时冻结 X 位移
     console.log('[agent] 走路切换：' + (agent.cfg ? agent.cfg.name : agent.nodeName) +
@@ -599,13 +608,16 @@ export class AgentInteract {
     this.activeAgent = agent;
     this.dialog = { mode: 'topics', topic: null, answer: '', history: [] };
 
-    // 计算头顶局部高度
+    // 计算头顶相对节点原点的高度。
+    // 【坑·反复出现过 3 次】旧写法 size.y / scale.y 会把已含缩放的世界盒高再除一次，
+    // 缩放人物（如湘江静态船夫 scale.y=1.542）算出的头顶比真实顶面低约 0.3m，气泡因此盖住头。
+    // 正确做法：直接用世界包围盒顶面 box.max.y 减去节点当前世界 y，得到「相对原点高度」；
+    // 每帧 _updateCardPosition 仍取实时 world.y 相加，走路/浮沉时气泡照样跟随。
     const obj = agent.object3d;
     const box = new THREE.Box3().setFromObject(obj);
-    const size = box.getSize(new THREE.Vector3());
-    const scale = new THREE.Vector3();
-    obj.getWorldScale(scale);
-    agent.localHeadY = scale.y > 0 ? size.y / scale.y : 2.2;
+    const origin = new THREE.Vector3();
+    obj.getWorldPosition(origin);
+    agent.localHeadY = Math.max(0.4, box.max.y - origin.y);
 
     // 先让走路停下并站定，再转身。fadeOut 0.18s 后再启动转身，避免边走边转。
     this._setWalking(agent, false);

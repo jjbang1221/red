@@ -5,16 +5,17 @@ import { plantedGrove } from './green-groves.js?v=jiangtai-grove-prune-20261129'
 import { ExhibitFilm } from './exhibit-film.js?v=luding-final-20261124-6';
 import { LudingCurrent } from './luding-current.js?v=luding-final-20261124-6';
 import { makeValleyEnvironment } from './bridge-materials.js?v=cinema-20261121';
-import { tableaux } from './scene-studies.js?v=cinema-20261121';
+import { tableaux } from './scene-studies.js?v=xiangjiang-story-1';
 import { refineLandscapeSurfaces } from './landscape-surfaces.js?v=surface-refine-20261128-12';
-import { AgentInteract } from './agents/agent-interact.js';
-import { createXiangjiangFerry } from './xiangjiang-ferry.js?v=xiangjiang-agents-5';
+import { AgentInteract } from './agents/agent-interact.js?v=bubble-top-1';
+import { createXiangjiangFerry } from './xiangjiang-ferry.js?v=commander-face-1';
+import { initCoordPicker } from './coord-picker.js?v=coord-pick-2';
 
 // Captions describe the depicted scene, including sites represented by a regional POI.
 export const historyScenes = {
   ruijin: ['云石山古寺', '沿石阶上山，观察寺院怎样落在独立的山头上。'],
   yudu: ['于都河浮桥', '并列的木船托起桥板，两岸通过临时浮桥相连。'],
-  xiangjiang: ['湘江渡口', '界首渡口灰盒：百姓递门板，船工固定舟船，卫生员照看伤员，浮桥向江中延伸。人物与动作为艺术推演。'],
+  xiangjiang: ['湘江突围 · 界首渡口', '1934年11月末，红军在湘江两岸突破第四道封锁线。这里用渡口搭浮桥、转运伤员和百姓相助的瞬间，呈现“惨胜”背后的拥挤、焦急与信任。“三年不饮湘江水，十年不食湘江鱼”是桂北百姓对那场伤亡的沉痛记忆；人物与动作为艺术推演。'],
   liping: ['翘街上的院落', '沿石板街辨认封火墙、瓦屋和院落的进深。'],
   zunyi: ['遵义会议会址', '环绕主楼，可见两层砖木结构与连续回廊。'],
   chishui: ['土城河埠', '从石阶码头向上看，街屋沿赤水河岸展开。'],
@@ -155,6 +156,8 @@ export class HistoryView {
     this.serial=0;
     this.pointers=new Map();
     this.bindInput();
+    // ?pick=1 时开启坐标拾取（长按取世界坐标），正常演示不受影响
+    initCoordPicker(this);
     new ResizeObserver(()=>this.render()).observe(stage);
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)');
     this.animate = time => {
@@ -351,10 +354,19 @@ export class HistoryView {
       this.scene.fog=null;
       this.reset();
       this.schedule();
-      // 街市人物智能体：在场景就绪后点亮可交互人物（失败不影响主流程）
-      if (id === 'luding') {
+      // 人物智能体：泸定街市 + 湘江渡口都在场景就绪后点亮（失败不影响主流程）
+      if (id === 'luding' || id === 'xiangjiang') {
         this.agentInteract ??= new AgentInteract(this);
-        this.agentInteract.load(id).catch(() => {});
+        // 湘江人物是异步替换灰盒的，必须等 wrapper 建好再挂点击，否则找不到 targetNode。
+        const ferry = id === 'xiangjiang'
+          ? model.getObjectByName('界首渡口浮桥灰盒') : null;
+        const ready = ferry?.userData.ready || Promise.resolve();
+        const expected = this.serial;
+        Promise.resolve(ready).then(() => {
+          if (this.serial === expected && this.id === id) {
+            this.agentInteract.load(id).catch(() => {});
+          }
+        }).catch(() => {});
       }
       return true;
     } catch (error) {

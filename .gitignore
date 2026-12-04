@@ -6,6 +6,7 @@
 
 __pycache__/
 *.py[cod]
+.venv/
 .DS_Store
 Thumbs.db
 
@@ -16,6 +17,9 @@ tools/.env
 
 # edge-tts 音色试听对比（临时文件，音色选定后不进仓库）
 /assets/audio/tts-demo/
+
+# 湘江场景调试截图 / DOM dump（临时验证产物，不进仓库）
+/output/xiangjiang-agent-previews/
 
 # Local transfer state, build logs and delivered archives.
 /output/ecs-deploy/known_hosts
