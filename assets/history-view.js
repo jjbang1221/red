@@ -5,11 +5,11 @@ import { plantedGrove } from './green-groves.js?v=jiangtai-grove-prune-20261129'
 import { ExhibitFilm } from './exhibit-film.js?v=luding-final-20261124-6';
 import { LudingCurrent } from './luding-current.js?v=luding-final-20261124-6';
 import { makeValleyEnvironment } from './bridge-materials.js?v=cinema-20261121';
-import { tableaux } from './scene-studies.js?v=final-20261204';
+import { tableaux } from './scene-studies.js?v=bubble3-20261204';
 import { refineLandscapeSurfaces } from './landscape-surfaces.js?v=surface-refine-20261128-12';
-import { AgentInteract } from './agents/agent-interact.js?v=final-20261204';
-import { createXiangjiangFerry } from './xiangjiang-ferry.js?v=final-20261204';
-import { initCoordPicker } from './coord-picker.js?v=final-20261204';
+import { AgentInteract } from './agents/agent-interact.js?v=bubble3-20261204';
+import { createXiangjiangFerry } from './xiangjiang-ferry.js?v=bubble3-20261204';
+import { initCoordPicker } from './coord-picker.js?v=bubble3-20261204';
 
 // Captions describe the depicted scene, including sites represented by a regional POI.
 export const historyScenes = {

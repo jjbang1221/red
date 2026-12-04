@@ -610,7 +610,7 @@ export function createXiangjiangFerry() {
   label(root,'浮桥',10,1.55,-1.4);
   const quote=storyCard(root,'百姓 · 湘江记忆',
     ['“三年不饮湘江水，十年不食湘江鱼。”','百姓记住的不是江水，是那些没能过江的人。'],
-    6.73,3.35,8.06,4.6,1.25);
+    6.73,3.35,8.06,2.3,.625);
   quote.userData.story=true;
   // 江面水波：浮桥两侧半透明细波，缓慢横向漂移，让静止的江面有流动感。
   const waves=[];

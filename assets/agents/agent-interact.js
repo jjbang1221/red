@@ -350,7 +350,7 @@ export class AgentInteract {
     this.dispose();
     this.stationId = stationId;
     if (!this.config) {
-      const res = await fetch(new URL('./agents.json?v=final-20261204', import.meta.url));
+      const res = await fetch(new URL('./agents.json?v=bubble3-20261204', import.meta.url));
       this.config = await res.json();
     }
     const station = this.config.stations[stationId];
@@ -669,6 +669,12 @@ export class AgentInteract {
     const stage = this.view.stage;
     const root = document.createElement('div');
     root.className = 'agent-card';
+    // 气泡大小可按人物单独校准：agents.json 里配 cardScale（默认 1）
+    const scale = Number(agent.cfg?.cardScale);
+    if (Number.isFinite(scale) && scale > 0 && scale !== 1) {
+      root.style.transform = `translate(-50%, -100%) scale(${scale})`;
+      root.style.transformOrigin = '50% 100%'; // 以底部尖角为锚，仍指向头顶
+    }
     root.addEventListener('pointerdown', e => e.stopPropagation());
     root.addEventListener('pointerup', e => e.stopPropagation());
     root.addEventListener('click', e => e.stopPropagation());

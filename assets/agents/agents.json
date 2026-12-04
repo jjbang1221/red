@@ -183,7 +183,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "cardScale": 0.6
         },
         {
           "id": "xiangjiang-medic-1",
