@@ -350,7 +350,7 @@ export class AgentInteract {
     this.dispose();
     this.stationId = stationId;
     if (!this.config) {
-      const res = await fetch(new URL('./agents.json?v=boat-pos-1', import.meta.url));
+      const res = await fetch(new URL('./agents.json?v=final-20261204', import.meta.url));
       this.config = await res.json();
     }
     const station = this.config.stations[stationId];
