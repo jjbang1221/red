@@ -1,0 +1,138 @@
+{
+  "luding": {
+    "66c5faf2": {
+      "text": "你现在看到的是1935年的泸定桥。先别急着看桥面——抬头，看看这十三根铁索。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/luding-66c5faf2.mp3"
+    },
+    "eaaafbb0": {
+      "text": "九根底链并排托住桥面，两侧各两根作扶手。当年夺桥时，桥板大多已被拆除。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/luding-eaaafbb0.mp3"
+    },
+    "07d849a7": {
+      "text": "你想先听听谁的故事？",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/luding-07d849a7.mp3"
+    },
+    "d6021132": {
+      "text": "老表，我们四团二十二个人，就是踩着这铁链爬过来的！",
+      "role": "李满仓",
+      "voice": "zh-CN-YunjianNeural",
+      "src": "assets/audio/adv/luding-d6021132.mp3"
+    },
+    "94eee096": {
+      "text": "我天天在这桥头挑水。那天桥板拆了，河风大得站不稳。",
+      "role": "挑水夫",
+      "voice": "zh-CN-YunxiNeural",
+      "src": "assets/audio/adv/luding-94eee096.mp3"
+    },
+    "499fde66": {
+      "text": "铁环相扣，在风里轻轻晃动。光是看着，手心就冒汗。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/luding-499fde66.mp3"
+    },
+    "c9c4dab5": {
+      "text": "再往下问一层——",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/luding-c9c4dab5.mp3"
+    },
+    "9af76fdd": {
+      "text": "前面的人爬，后面的人铺板。中弹的弟兄掉进河里，没人敢回头。",
+      "role": "李满仓",
+      "voice": "zh-CN-YunjianNeural",
+      "src": "assets/audio/adv/luding-9af76fdd.mp3"
+    },
+    "88536556": {
+      "text": "桥台把铁链锁死了，一时半会拆不动。这是泸定的命。",
+      "role": "挑水夫",
+      "voice": "zh-CN-YunxiNeural",
+      "src": "assets/audio/adv/luding-88536556.mp3"
+    },
+    "149286ba": {
+      "text": "红军从这里过河，打开了北上通路。这不是一张照片，而是后人对那一夜的推演。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/luding-149286ba.mp3"
+    },
+    "77a65d3a": {
+      "text": "最后一个问题留给你——",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/luding-77a65d3a.mp3"
+    },
+    "a1077658": {
+      "text": "桥还在，铁索还在。走上去晃一晃，就知道当年有多难。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/luding-a1077658.mp3"
+    },
+    "70852f2a": {
+      "text": "把这些写进手记。山河不是背景，是有人走过的路。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/luding-70852f2a.mp3"
+    }
+  },
+  "xiangjiang": {
+    "a03bb432": {
+      "text": "这里是1934年11月末的界首渡口。湘江就在前面，队伍必须尽快过江。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-a03bb432.mp3"
+    },
+    "622c999e": {
+      "text": "没有现成的桥。船工用船，百姓卸下自家的门板，一船一板，才把两岸接起来。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-622c999e.mp3"
+    },
+    "5b9c1916": {
+      "text": "渡口最忙的是谁？先问一个。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-5b9c1916.mp3"
+    },
+    "f66d04eb": {
+      "text": "担架抬着伤员，卫生员在岸边包扎。每个人都在赶时间，谁也没有多余的话。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-f66d04eb.mp3"
+    },
+    "a66497cb": {
+      "text": "再问一层——",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-a66497cb.mp3"
+    },
+    "c160abea": {
+      "text": "这一仗之后，红军从八万多人损失到三万余人。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-c160abea.mp3"
+    },
+    "1cf70a56": {
+      "text": "最后，你想把哪句话带进手记？",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-1cf70a56.mp3"
+    },
+    "736986d5": {
+      "text": "当地百姓说，三年不饮湘江水，十年不食湘江鱼。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-736986d5.mp3"
+    },
+    "dbdfd139": {
+      "text": "浮桥还在搭建。山河记住的，不只是仗，还有伸手相助的人。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-dbdfd139.mp3"
+    }
+  }
+}

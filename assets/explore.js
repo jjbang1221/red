@@ -6,6 +6,7 @@ import { TerrainView } from './terrain-view.js?v=caption-flight-guard-20261129';
 import { chapters, places } from './places.js?v=scene-fixes-20261128';
 import { HistoryView, historyScenes, detailViews } from './history-view.js?v=final-20261204';
 import { tableaux } from './scene-studies.js?v=final-20261204';
+import { AdvDialogue } from './adv/adv-dialogue.js?v=adv11-20261204';
 
 
 const $ = (id) => document.getElementById(id);
@@ -46,6 +47,7 @@ let stateVersion = 0;
 let passageStation = null;
 let display = 'cover';
 let modelView;
+let advDialogue;
 let modelRequest = 0;
 let terrainStartup;
 
@@ -401,6 +403,8 @@ function setDisplay(next) {
 
 function updatePage(event) {
   const previousStation = active?.id;
+  // 剧情对话只在「行记员近景」里有效，切站或换视图时先收起来
+  if(advDialogue && !advDialogue.layer.hidden)advDialogue.close(true);
   const previousDisplay=display;
   const hash = location.hash.slice(1)||'explore';
   if(hash.startsWith('journey/')){
@@ -574,6 +578,12 @@ $('fieldShot').addEventListener('change',()=>{
   }else if(kind==='guide'){
     $('modelName').textContent='行记员 · 虚构研学向导';
     $('modelCaption').textContent='从她的软帽、斜背包和红扣手记认出她。在主题展馆中，继续阅读她记录的山河与人物。';
+    // 剧情对话：保留原 3D 近景画面，只在上方叠加对话框；仅泸定与湘江有剧本
+    if(active.id==='luding'||active.id==='xiangjiang'){
+      advDialogue ??= new AdvDialogue($('modelStage'));
+      advDialogue.onClose=()=>{restoreSceneCaption();};
+      advDialogue.open(active.id);
+    }
   }else{
     $('modelName').textContent=kind==='boat'?'船工与渡船':'两岸之间';
     const link=document.createElement('a');

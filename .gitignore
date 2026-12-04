@@ -1,5 +1,6 @@
 /.playwright-cli/
 /.workbuddy/
+node_modules/
 /reference-*.png
 /tencent-map-*.png
 /verify-*.png
