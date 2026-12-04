@@ -30,8 +30,14 @@ OUT_DIR = os.path.join(ROOT, "assets", "audio", "adv")
 # 音色与 agents.json 保持一致：行记员是虚构向导，用晓晓女声（比卫生员的 -5% 再慢一点）
 ROLE_VOICES = {
     "行记员": ("zh-CN-XiaoxiaoNeural", "-8%"),
+    # 泸定
     "李满仓": ("zh-CN-YunjianNeural", "-10%"),
     "挑水夫": ("zh-CN-YunxiNeural", "-12%"),
+    # 湘江
+    "老艄公": ("zh-CN-YunxiNeural", "-12%"),
+    "方玉英": ("zh-CN-XiaoxiaoNeural", "-5%"),
+    "秦老汉": ("zh-CN-YunxiNeural", "-15%"),
+    "赵团长": ("zh-CN-YunjianNeural", "-15%"),
 }
 PITCH = "+0Hz"
 STATIONS = ["luding", "xiangjiang"]

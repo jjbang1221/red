@@ -6,7 +6,7 @@ import { TerrainView } from './terrain-view.js?v=caption-flight-guard-20261129';
 import { chapters, places } from './places.js?v=scene-fixes-20261128';
 import { HistoryView, historyScenes, detailViews } from './history-view.js?v=final-20261204';
 import { tableaux } from './scene-studies.js?v=final-20261204';
-import { AdvDialogue } from './adv/adv-dialogue.js?v=adv11-20261204';
+import { AdvDialogue } from './adv/adv-dialogue.js?v=adv12-20261204';
 
 
 const $ = (id) => document.getElementById(id);

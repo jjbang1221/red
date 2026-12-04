@@ -1,7 +1,7 @@
 // 视觉小说式对话剧情层：叠在历史模型「行记员近景」画面之上。
 // 纯 DOM，不依赖 three；剧本文本放在 assets/adv/story-<站点>.txt。
-const STORY_URL = id => new URL(`./story-${id}.txt?v=adv11-20261204`, import.meta.url).href;
-const VOICE_MANIFEST_URL = new URL('../audio/adv/manifest.json?v=adv11-20261204', import.meta.url).href;
+const STORY_URL = id => new URL(`./story-${id}.txt?v=adv12-20261204`, import.meta.url).href;
+const VOICE_MANIFEST_URL = new URL('../audio/adv/manifest.json?v=adv12-20261204', import.meta.url).href;
 const SAVE_KEY = id => `shanhe.adv.save.${id}`;
 const VOICE_ROLE = '行记员';
 

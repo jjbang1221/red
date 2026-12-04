@@ -80,41 +80,65 @@
     }
   },
   "xiangjiang": {
-    "a03bb432": {
-      "text": "这里是1934年11月末的界首渡口。湘江就在前面，队伍必须尽快过江。",
+    "6bb2706e": {
+      "text": "我们现在站在界首渡口。江水还在流，可1934年那些搭桥抢渡的日夜，早已经过去了。",
       "role": "行记员",
       "voice": "zh-CN-XiaoxiaoNeural",
-      "src": "assets/audio/adv/xiangjiang-a03bb432.mp3"
+      "src": "assets/audio/adv/xiangjiang-6bb2706e.mp3"
     },
-    "622c999e": {
-      "text": "没有现成的桥。船工用船，百姓卸下自家的门板，一船一板，才把两岸接起来。",
+    "7d9ca4f5": {
+      "text": "如今桥早就不在了。回想它搭起来的那几天，渡口从没断过人。",
       "role": "行记员",
       "voice": "zh-CN-XiaoxiaoNeural",
-      "src": "assets/audio/adv/xiangjiang-622c999e.mp3"
+      "src": "assets/audio/adv/xiangjiang-7d9ca4f5.mp3"
     },
-    "5b9c1916": {
-      "text": "渡口最忙的是谁？先问一个。",
+    "040f42b7": {
+      "text": "如果你想知道那座桥是怎么搭起来的，先问一个人。",
       "role": "行记员",
       "voice": "zh-CN-XiaoxiaoNeural",
-      "src": "assets/audio/adv/xiangjiang-5b9c1916.mp3"
+      "src": "assets/audio/adv/xiangjiang-040f42b7.mp3"
     },
-    "f66d04eb": {
-      "text": "担架抬着伤员，卫生员在岸边包扎。每个人都在赶时间，谁也没有多余的话。",
-      "role": "行记员",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "src": "assets/audio/adv/xiangjiang-f66d04eb.mp3"
+    "14e5cf20": {
+      "text": "船得稳住，人才能上。那几天我没合过眼，就怕一个浪把板子掀了。",
+      "role": "老艄公",
+      "voice": "zh-CN-YunxiNeural",
+      "src": "assets/audio/adv/xiangjiang-14e5cf20.mp3"
     },
-    "a66497cb": {
-      "text": "再问一层——",
-      "role": "行记员",
+    "58b5d0bd": {
+      "text": "伤员一个接一个抬下来，能包的都包了，包不过来的……",
+      "role": "方玉英",
       "voice": "zh-CN-XiaoxiaoNeural",
-      "src": "assets/audio/adv/xiangjiang-a66497cb.mp3"
+      "src": "assets/audio/adv/xiangjiang-58b5d0bd.mp3"
     },
-    "c160abea": {
-      "text": "这一仗之后，红军从八万多人损失到三万余人。",
+    "639a6dfa": {
+      "text": "那座浮桥不只过人，也抬着伤员过去。每个人都在赶时间，谁也没有多余的话。",
       "role": "行记员",
       "voice": "zh-CN-XiaoxiaoNeural",
-      "src": "assets/audio/adv/xiangjiang-c160abea.mp3"
+      "src": "assets/audio/adv/xiangjiang-639a6dfa.mp3"
+    },
+    "f3872fb9": {
+      "text": "再往深里问一句——",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-f3872fb9.mp3"
+    },
+    "c37c4e46": {
+      "text": "自家的门板，拆了就拆了。人活着比门要紧。",
+      "role": "秦老汉",
+      "voice": "zh-CN-YunxiNeural",
+      "src": "assets/audio/adv/xiangjiang-c37c4e46.mp3"
+    },
+    "00dfa8d0": {
+      "text": "快！三十分钟内全部过江，不许停留！",
+      "role": "赵团长",
+      "voice": "zh-CN-YunjianNeural",
+      "src": "assets/audio/adv/xiangjiang-00dfa8d0.mp3"
+    },
+    "46745415": {
+      "text": "那座浮桥送很多人过了江。可这一仗的代价，重得让人说不出话。",
+      "role": "行记员",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "src": "assets/audio/adv/xiangjiang-46745415.mp3"
     },
     "1cf70a56": {
       "text": "最后，你想把哪句话带进手记？",
@@ -128,11 +152,17 @@
       "voice": "zh-CN-XiaoxiaoNeural",
       "src": "assets/audio/adv/xiangjiang-736986d5.mp3"
     },
-    "dbdfd139": {
-      "text": "浮桥还在搭建。山河记住的，不只是仗，还有伸手相助的人。",
+    "d370e366": {
+      "text": "那天渡口没断过人。我们帮着搭桥，就是想让更多人过去。",
+      "role": "秦老汉",
+      "voice": "zh-CN-YunxiNeural",
+      "src": "assets/audio/adv/xiangjiang-d370e366.mp3"
+    },
+    "5f1a8313": {
+      "text": "浮桥早已不在，但山河记住的，不只是仗，还有伸手相助的人。",
       "role": "行记员",
       "voice": "zh-CN-XiaoxiaoNeural",
-      "src": "assets/audio/adv/xiangjiang-dbdfd139.mp3"
+      "src": "assets/audio/adv/xiangjiang-5f1a8313.mp3"
     }
   }
 }
